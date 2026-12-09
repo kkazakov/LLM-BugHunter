@@ -14,7 +14,7 @@ Each is written into the selected harness's config, backing up the file first. I
 Usage:
     # pick servers (default is burp, for backward compatibility) and harnesses:
     python3 scripts/setup_harness_mcp.py [--burp] [--hackerone] \
-        [--opencode] [--codex] [--hermes] [--antigravity] [--dry-run]
+        [--opencode] [--codex] [--hermes] [--antigravity] [--omp] [--dry-run]
     # wire the Burp extension's Streamable HTTP endpoint directly (no stdio proxy):
     python3 scripts/setup_harness_mcp.py --burp-url http://127.0.0.1:9876/mcp --opencode
     # optional overrides if burp auto-discovery fails:
@@ -26,6 +26,8 @@ Schema notes (verified against each tool's docs, mid-2026):
   - Hermes       ~/.hermes/config.yaml             →  MCP block (schema not independently verified) — we PRINT the
                  command + the Hermes MCP guide instead of blind-writing YAML.
   - AntiGravity  ~/.gemini/config/mcp_config.json  →  mcpServers.<name> = {command: "...", args: [...]}         (JSON — written here)
+  - omp          ~/.omp/agent/mcp.json              →  mcpServers.<name> = {type:"stdio", command, args, env}
+                                                     or {type:"http", url}                                     (JSON — written here)
 """
 import argparse, itertools, json, os, re, shutil, sys, time
 
@@ -341,6 +343,35 @@ def write_antigravity(cmd, args, env, dry, name="burp"):
     print(f"  ✓ AntiGravity {name} MCP written.")
 
 
+def write_omp(cmd, args, env, dry, name="burp", url=None):
+    # omp native user config: ~/.omp/agent/mcp.json, standard `mcpServers` map with
+    # explicit transports (a server may not set both `command` and `url`).
+    path = os.path.expanduser("~/.omp/agent/mcp.json")
+    cfg = read_json_config(path, "omp", "mcpServers")
+    if cfg is None:
+        return False
+    servers = cfg.setdefault("mcpServers", {})
+    if url:
+        entry = {"type": "http", "url": url}
+    else:
+        entry = {"type": "stdio", "command": cmd, "args": args}
+        if env:
+            entry["env"] = env
+    if servers.get(name) == entry:
+        print(f"  = omp: {name} MCP already configured in {path} (no change).")
+        return
+    servers[name] = entry
+    print(f"  → omp: set mcpServers.{name} in {path}")
+    if dry:
+        print("      [dry-run] " + json.dumps(entry))
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    backup(path)
+    json.dump(cfg, open(path, "w", encoding="utf-8"), indent=2)
+    open(path, "a").write("\n")
+    print(f"  ✓ omp {name} MCP written.  (reload in-session with /mcp reload)")
+
+
 def _safe_write(label, fn, *args, **kwargs):
     """Run one harness writer; a failure here must not abort the remaining ones."""
     try:
@@ -373,6 +404,9 @@ def _wire(name, cmd, args, env, a, url=None):
         else:
             result = _safe_write("AntiGravity", write_antigravity, cmd, args, env, a.dry_run, name)
             failed = (result is False) or failed
+    if a.omp:
+        result = _safe_write("omp", write_omp, cmd, args, env, a.dry_run, name, url)
+        failed = (result is False) or failed
     return failed
 
 
@@ -385,6 +419,7 @@ def main():
     ap.add_argument("--codex", action="store_true")
     ap.add_argument("--hermes", action="store_true")
     ap.add_argument("--antigravity", action="store_true")
+    ap.add_argument("--omp", action="store_true")
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--burp-url", metavar="URL",
                     help="Burp MCP Streamable HTTP endpoint, e.g. http://127.0.0.1:9876/mcp "
@@ -401,8 +436,8 @@ def main():
     if not (want_burp or want_hackerone):
         want_burp = True  # backward-compatible default
 
-    if not (a.opencode or a.codex or a.hermes or a.antigravity):
-        print("Nothing to do — pass --opencode / --codex / --hermes / --antigravity.")
+    if not (a.opencode or a.codex or a.hermes or a.antigravity or a.omp):
+        print("Nothing to do — pass --opencode / --codex / --hermes / --antigravity / --omp.")
         return 0
 
     # Resolve sources first so a burp-discovery failure doesn't half-wire hackerone.

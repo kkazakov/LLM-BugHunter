@@ -5,6 +5,9 @@ number always equals what a reader can count in the file. Without this check a
 count can describe a corpus the file does not carry (`hunt-auth-bypass` said 12
 while its library cited 5), which is exactly the drift the convention exists to
 make impossible.
+
+The count is read from the trailing `## Provenance` body section, so the tests
+go through `parse_provenance` rather than a frontmatter dict.
 """
 import importlib.util
 import os
@@ -17,29 +20,35 @@ lint_skills = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(lint_skills)
 
 
+def prov(**bullets):
+    lines = ["# Skill", "", "## Provenance", ""]
+    lines += [f"- {k}: {v}" for k, v in bullets.items()]
+    return lint_skills.parse_provenance("\n".join(lines) + "\n")
+
+
 class ReportCountTests(unittest.TestCase):
     def test_matching_count_passes(self):
         self.assertEqual(
-            lint_skills.citation_count_errors("hunt-auth-bypass", {"report_count": "5"}),
+            lint_skills.citation_count_errors("hunt-auth-bypass", prov(report_count="5")),
             [],
         )
 
     def test_mismatch_is_reported(self):
         errors = lint_skills.citation_count_errors(
-            "hunt-auth-bypass", {"report_count": "12"}
+            "hunt-auth-bypass", prov(report_count="12")
         )
         self.assertEqual(len(errors), 1, errors)
         self.assertIn("cites 5 distinct report URLs", errors[0])
 
     def test_skill_without_a_library_file_is_ignored(self):
         self.assertEqual(
-            lint_skills.citation_count_errors("hunt-dispatch", {"report_count": "0"}),
+            lint_skills.citation_count_errors("hunt-dispatch", prov(report_count="0")),
             [],
         )
 
     def test_missing_count_is_ignored(self):
         self.assertEqual(
-            lint_skills.citation_count_errors("hunt-auth-bypass", {}),
+            lint_skills.citation_count_errors("hunt-auth-bypass", prov()),
             [],
         )
 

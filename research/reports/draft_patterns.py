@@ -8,7 +8,8 @@ filling what's extractable from the summary and leaving TODO markers for the
 judgment parts. Hostnames are genericized to `target.com` (the corpus convention);
 the report URL is cited for attribution. Output goes to research/reports/drafts/
 (gitignored) — YOU review, edit, and move approved entries into
-docs/disclosed-reports/<skill>.md, then update the SKILL.md + report_count.
+docs/disclosed-reports/<skill>.md, then update the SKILL.md and the `report_count`
+bullet in its trailing `## Provenance` section.
 
 Usage:
   python3 research/reports/draft_patterns.py --skill hunt-ato [--limit 10]
@@ -97,7 +98,8 @@ def main(argv):
             "> Auto-drafted skeletons from disclosed reports. Each needs a human pass:",
             "> fill the TODOs, confirm the technique against the source, keep targets",
             "> generic. Move approved entries into "
-            f"`docs/disclosed-reports/{a.skill}.md` and bump `report_count`.",
+            f"`docs/disclosed-reports/{a.skill}.md` and bump the `report_count` bullet in the",
+            "SKILL.md's trailing `## Provenance` section.",
             ""]
     for r in recs:
         body.append(skeleton(r))

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-cbh — claude-bughunter CLI.
+cbh — llm-bughunter CLI.
 
 Bridges the repo's skill content into a real runner. These subcommands compose
 the engagement loop:
@@ -58,7 +58,7 @@ REPORTS_DIR = REPO_ROOT / "docs" / "disclosed-reports"
 # Clone mode = the live repo is present (skills/ on disk). Otherwise we're
 # pip-installed and fall back to the bundled cbh/data/skill_index.json.
 CLONE_MODE = SKILLS_DIR.is_dir() and any(SKILLS_DIR.iterdir()) if SKILLS_DIR.exists() else False
-REPO_URL = "https://github.com/elementalsouls/Claude-BugHunter"
+REPO_URL = "https://github.com/kkazakov/LLM-BugHunter"
 
 _BUNDLED_INDEX: dict | None = None
 
@@ -1232,7 +1232,7 @@ def main() -> int:
             pass
     parser = argparse.ArgumentParser(
         prog="cbh",
-        description=("claude-bughunter CLI — terminal-native deterministic runner.\n"
+        description=("llm-bughunter CLI — terminal-native deterministic runner.\n"
                      "SECONDARY interface; slash commands (/hunt, /recon, /triage, /report) "
                      "in Claude Code are PRIMARY. Use cbh for CI/CD, scripted runs, "
                      "deterministic verification, or when not in a Claude Code session."),

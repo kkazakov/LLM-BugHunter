@@ -2,25 +2,25 @@
 title: Home
 layout: home
 nav_order: 1
-description: A Claude Code skill bundle that turns Claude into a senior bug-hunting researcher and external red-team operator.
+description: An Agent Skills bundle that turns any skills-capable agent into a senior bug-hunting researcher and external red-team operator.
 permalink: /
 ---
 
 <!-- The landing page is rendered by docs/_layouts/home.html (bespoke hero).
      The content below is a no-JS / crawler fallback only. -->
 
-# claude-bughunter
+# llm-bughunter
 {: .fs-9 }
 
-A drop-in [Claude Code skill](https://docs.claude.com/en/docs/claude-code/skills)
-bundle that makes Claude behave like a senior bug-hunting researcher or red-team
+A drop-in [Agent Skills](https://agentskills.io)
+bundle that makes your agent behave like a senior bug-hunting researcher or red-team
 operator — it knows the techniques, the chain templates, the VRT mappings, the
 platform CVE chains, and the hygiene, and it stays in scope.
 {: .fs-6 .fw-300 }
 
 [Get started](#quickstart){: .btn .btn-primary .mr-2 }
 [Browse the skill catalog](./skills.html){: .btn }
-[View on GitHub](https://github.com/elementalsouls/Claude-BugHunter){: .btn }
+[View on GitHub](https://github.com/kkazakov/LLM-BugHunter){: .btn }
 
 ---
 
@@ -39,20 +39,20 @@ platform CVE chains, and the hygiene, and it stays in scope.
 ## Quickstart
 
 ```bash
-# macOS / Linux — clone and install into ~/.claude/
-git clone https://github.com/elementalsouls/Claude-BugHunter.git
-cd Claude-BugHunter
+# macOS / Linux — clone and install (add --all for every detected harness)
+git clone https://github.com/kkazakov/LLM-BugHunter.git
+cd LLM-BugHunter
 bash scripts/install.sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-git clone https://github.com/elementalsouls/Claude-BugHunter.git
-cd Claude-BugHunter
+git clone https://github.com/kkazakov/LLM-BugHunter.git
+cd LLM-BugHunter
 pwsh ./scripts/install.ps1
 ```
 
-Then open Claude Code and describe what you're testing in plain English —
+Then open your agent and describe what you're testing in plain English —
 the relevant skill loads automatically:
 
 ```
@@ -60,15 +60,15 @@ the relevant skill loads automatically:
   rank the attack surface.
 ```
 
-See the full [Installation guide](https://github.com/elementalsouls/Claude-BugHunter/blob/main/INSTALL.md)
-and [Usage guide](https://github.com/elementalsouls/Claude-BugHunter/blob/main/USAGE.md).
+See the full [Installation guide](https://github.com/kkazakov/LLM-BugHunter/blob/main/INSTALL.md)
+and [Usage guide](https://github.com/kkazakov/LLM-BugHunter/blob/main/USAGE.md).
 
 ## Stay in scope
 
 This bundle is for assets you **own** or are **authorized to assess** (in-scope
 bug-bounty programs, signed-RoE pentests, CTFs, your own lab). It ships
 validation gates that auto-trigger on ambiguity. See the
-[Security policy](https://github.com/elementalsouls/Claude-BugHunter/blob/main/SECURITY.md).
+[Security policy](https://github.com/kkazakov/LLM-BugHunter/blob/main/SECURITY.md).
 
 ---
 

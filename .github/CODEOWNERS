@@ -1,8 +1,8 @@
 # Default owner for everything — gets auto-requested on every PR.
-* @elementalsouls
+* @kkazakov
 
 # Safety-critical files: changes here should always be maintainer-reviewed.
-/scripts/lint_skills.py            @elementalsouls
-/scripts/.identifier-denylist.sha256 @elementalsouls
-/.github/                          @elementalsouls
-/SECURITY.md                       @elementalsouls
+/scripts/lint_skills.py            @kkazakov
+/scripts/.identifier-denylist.sha256 @kkazakov
+/.github/                          @kkazakov
+/SECURITY.md                       @kkazakov

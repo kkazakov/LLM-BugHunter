@@ -68,11 +68,12 @@ Highlights:
 ## Loading
 
 ```bash
-# Local Claude Code install
-cp SKILL.md ~/.claude/skills/offensive-osint/SKILL.md
-cp scripts/secret_scan.py ~/.claude/skills/offensive-osint/scripts/secret_scan.py
+# Local install into any harness's skills directory (<skills-dir>), e.g.
+# ~/.claude/skills, ~/.agents/skills, ~/.omp/agent/skills
+cp SKILL.md <skills-dir>/offensive-osint/SKILL.md
+cp scripts/secret_scan.py <skills-dir>/offensive-osint/scripts/secret_scan.py
 
-# Or attach to a Claude.ai project / Claude API system prompt
+# Or attach the file as project knowledge / a system prompt in your own harness
 ```
 
 The full content lives in this `SKILL.md` (or in `docs/full-skills/offensive-osint.SKILL.full.md` if this file is the structured-outline variant).

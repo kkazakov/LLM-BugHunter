@@ -1,8 +1,6 @@
 ---
 name: hunt-cicd
 description: "Hunt CI/CD pipeline vulnerabilities — GitHub Actions workflow injection (pull_request_target Pwnrequest + ${{ }}-into-shell), self-hosted runner poisoning, OIDC trust-policy abuse, Jenkins script-console RCE and CVE-2024-23897 file read, GitLab CI runner-token registration, Terraform state file leakage, artifact/log secret leakage, pipeline env-var disclosure. Use when target has a public GitHub/GitLab org, exposed CI dashboards (Jenkins/TeamCity/Drone/Argo), or build artifacts/images are reachable."
-sources: hackerone_public, github_security_lab, cve_database, portswigger_research
-report_count: 2
 ---
 
 # HUNT-CICD — CI/CD Pipeline Security
@@ -265,3 +263,8 @@ trufflehog docker --image ORG/IMAGE:latest --only-verified
 - Trufflehog "unverified" hits that are example/expired keys.
 
 **Severity:** Jenkins console / CVE-2024-23897 / Actions secret exfil / runner poisoning / OIDC role assumption / Terraform live creds = **Critical**. Image/log/artifact secret = **High/Critical** by credential scope.
+
+## Provenance
+
+- sources: hackerone_public, github_security_lab, cve_database, portswigger_research
+- report_count: 2

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-lint_skills.py — quality + safety gate for claude-bughunter skills.
+lint_skills.py — quality + safety gate for llm-bughunter skills.
 
 Enforces the rules documented in CONTRIBUTING.md and the repo's hard rule that
 NO real client/engagement identifiers ever land in the public tree.
@@ -8,8 +8,13 @@ NO real client/engagement identifiers ever land in the public tree.
 Checks per skills/<name>/SKILL.md:
   STRUCTURE (errors)
     - frontmatter block present (between the first two `---` lines)
+    - frontmatter is EXACTLY `name` + `description` (flat scalars, no block keys):
+      the bundle ships to harnesses that validate a closed field set (omp's
+      `agent-plugins` provider, strict Agent Skills validators), so any other key
+      — `sources:`, `report_count:`, `curation:`, `version:`, `triggers:` — is an
+      error. Provenance lives in the trailing `## Provenance` body section.
     - `name` present, matches ^[a-z0-9-]+$, and equals the directory name
-    - `description` present and <= 1024 chars
+    - `description` present and <= 1024 chars (full value, quotes stripped)
     - body (everything after frontmatter) <= 500 lines
     - no literal control characters (0x00-0x1f except tab/newline): they make the
       file binary to ripgrep/`file`, so repo-wide searches silently skip the skill
@@ -47,7 +52,13 @@ MAX_BODY_LINES = 500
 # from disclosed reports) must also declare an integer `report_count:` (0 is fine
 # when `sources:` justifies it — e.g. a pattern library or research-derived skill).
 # Phase 4a shipped this as WARNINGS while the backfill landed; now enforced as errors.
+# Both keys live in the trailing `## Provenance` body section, NOT in frontmatter.
 GROUNDING_STRICT = True
+
+# The Agent Skills spec frontmatter is a closed set. Anything else (provenance,
+# version, trigger lists) belongs in the Markdown body so every harness — including
+# the strict `agent-plugins` validators — loads the skill unchanged.
+ALLOWED_FRONTMATTER_KEYS = ("name", "description")
 
 # --- real-secret patterns (kept tight to avoid flagging documented regexes) ---
 SECRET_PATTERNS = [
@@ -64,13 +75,10 @@ SECRET_ALLOW = re.compile(
     r"AKIAIOSFODNN7EXAMPLE|EXAMPLE|wJalrXUtnFEMI|\[0-9A-Z\]|\{1[06]\}|<[^>]+>|\.\.\."
 )
 
-# Intentional kitchen-sink router/aggregator skills whose descriptions deliberately
-# exceed the per-skill limit (they route to everything). Over-length is a warning,
-# not an error, for these. Do NOT add new skills here — write focused descriptions.
-DESC_LIMIT_GRANDFATHERED = {"bug-bounty", "bb-local-toolkit", "osint-methodology"}
-
 WORD_RE = re.compile(r"[a-z0-9]+")
 _SHA256_RE = re.compile(r"[0-9a-f]{64}\Z")
+_PROVENANCE_HEADING = "## Provenance"
+_PROVENANCE_BULLET_RE = re.compile(r"^-\s+([A-Za-z0-9_-]+):\s*(.*)$")
 
 
 def load_denylist():
@@ -132,6 +140,25 @@ def shingles(text):
             yield w + words[i + 1]
 
 
+def _frontmatter_lines(raw):
+    """Return the raw lines between the opening and closing `---`, or None."""
+    if not raw.startswith("---"):
+        return None
+    parts = raw.split("\n")
+    for i in range(1, len(parts)):
+        if parts[i].strip() == "---":
+            return parts[1:i]
+    return None
+
+
+def unquote_scalar(value):
+    """Strip one layer of matching YAML quotes from a single-line scalar."""
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
 def split_frontmatter(raw):
     """Return (frontmatter_dict, body_text, error_or_None)."""
     if not raw.startswith("---"):
@@ -154,6 +181,67 @@ def split_frontmatter(raw):
             fm[m.group(1)] = m.group(2).strip()
     body = "\n".join(parts[close + 1:])
     return fm, body, None
+
+
+def frontmatter_shape_errors(name, raw):
+    """Frontmatter must be flat `name:` / `description:` scalars and nothing else.
+
+    A block key (`triggers:` + list items) or a provenance key is silently dropped
+    by our lenient parser but REJECTED by strict Agent Skills loaders, so it is an
+    error here rather than a silent no-op.
+    """
+    errs = []
+    lines = _frontmatter_lines(raw)
+    if lines is None:
+        return errs
+    seen = []
+    for line in lines:
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        m = re.match(r"^([A-Za-z0-9_-]+):\s*(.*)$", line)
+        if not m:
+            errs.append(
+                f"{name}: stray frontmatter line {line.strip()[:60]!r} — frontmatter must be "
+                "flat `key: value` lines; block keys and list items belong in the body"
+            )
+            continue
+        key, value = m.group(1), m.group(2).strip()
+        seen.append(key)
+        if key not in ALLOWED_FRONTMATTER_KEYS:
+            errs.append(
+                f"{name}: non-standard frontmatter key `{key}` — frontmatter is exactly "
+                f"{list(ALLOWED_FRONTMATTER_KEYS)}; move provenance to the trailing "
+                "`## Provenance` section"
+            )
+        elif not value:
+            errs.append(f"{name}: frontmatter `{key}` has an empty value")
+        elif key in seen[:-1]:
+            errs.append(f"{name}: duplicate frontmatter key `{key}`")
+    return errs
+
+
+def parse_provenance(body):
+    """Return the `## Provenance` mapping declared at the END of a skill body.
+
+    Only the LAST `## Provenance` heading to EOF is parsed, and only `- key: value`
+    bullets inside it count. Body prose, examples and code fences elsewhere in the
+    file that happen to mention `sources:` or `report_count:` therefore cannot
+    false-match (they would otherwise let a skill pass grounding checks it does not
+    satisfy).
+    """
+    lines = body.split("\n")
+    start = None
+    for i, line in enumerate(lines):
+        if line.strip() == _PROVENANCE_HEADING:
+            start = i
+    if start is None:
+        return {}
+    prov = {}
+    for line in lines[start + 1:]:
+        m = _PROVENANCE_BULLET_RE.match(line.strip())
+        if m:
+            prov[m.group(1)] = m.group(2).strip()
+    return prov
 
 
 def yaml_safety_errors(name, raw):
@@ -196,22 +284,26 @@ def control_char_errors(name, raw):
     return errs
 
 
-def grounding_errors(name, fm):
-    """Grounding provenance rules for one skill's frontmatter.
+def grounding_errors(name, prov):
+    """Grounding provenance rules for one skill's `## Provenance` section.
 
-    `sources:` is always required. A hunt-* skill also declares how many
+    `sources` is always required. A hunt-* skill also declares how many
     disclosed reports back its pattern library, unless the class is marked
     `curation: uncited`: a technique that is never disclosed on its own (NTLM
     information disclosure appears inside relay or AD reports, a hidden SPA API
     appears inside the access-control bug it enabled) cannot back a count, and
     zero would misread as "this technique does not exist". Declaring both is a
     contradiction and fails here, so a count cannot drift back in silently.
+
+    `prov` is the mapping produced by `parse_provenance` — the trailing body
+    section, never frontmatter.
     """
     errs = []
-    if not fm.get("sources", "").strip():
-        errs.append(f"{name}: missing `sources:` — declare grounding provenance in frontmatter")
-    curation = fm.get("curation", "").strip()
-    rc = fm.get("report_count")
+    if not prov.get("sources", "").strip():
+        errs.append(f"{name}: missing `sources` — declare grounding provenance in the "
+                    "trailing `## Provenance` section")
+    curation = prov.get("curation", "").strip()
+    rc = prov.get("report_count")
     if curation:
         if curation != "uncited":
             errs.append(f"{name}: `curation: {curation}` is not a known state (only `uncited`)")
@@ -223,7 +315,7 @@ def grounding_errors(name, fm):
     elif name.startswith("hunt-"):
         if rc is None:
             errs.append(
-                f"{name}: hunt-* skill missing `report_count:` (use 0 if not a counted-report "
+                f"{name}: hunt-* skill missing `report_count` (use 0 if not a counted-report "
                 "corpus, or `curation: uncited` when the class has no citable standalone disclosures)"
             )
         elif not re.fullmatch(r"\d+", rc.strip()):
@@ -231,7 +323,7 @@ def grounding_errors(name, fm):
     return errs
 
 
-def citation_count_errors(name, fm):
+def citation_count_errors(name, prov):
     """`report_count` must equal the report URLs its library file actually cites.
 
     `docs/disclosed-reports/README.md` states the count is grep-auditable: the
@@ -239,7 +331,7 @@ def citation_count_errors(name, fm):
     that promise for every skill that ships a library file, so a count cannot
     describe a corpus the file does not carry.
     """
-    rc = fm.get("report_count")
+    rc = prov.get("report_count")
     path = os.path.join(DOCS_DIR, f"{name}.md")
     if rc is None or not os.path.exists(path):
         return []
@@ -270,6 +362,7 @@ def lint_skill(skill_dir, denylist):
     fm, body, fm_err = split_frontmatter(raw)
     if fm_err:
         errors.append(f"{name}: {fm_err}")
+    errors += frontmatter_shape_errors(name, raw)
     errors += yaml_safety_errors(name, raw)
     errors += control_char_errors(name, raw)
     # name
@@ -281,14 +374,14 @@ def lint_skill(skill_dir, denylist):
             errors.append(f"{name}: `name` '{fn}' must match ^[a-z0-9-]+$")
         if fn != name:
             errors.append(f"{name}: `name` '{fn}' != directory '{name}'")
-    # description
-    desc = fm.get("description", "")
+    # description — the cap applies to the full value, quotes stripped, on every
+    # harness: Codex and strict Agent Skills loaders hard-reject >1024.
+    desc = unquote_scalar(fm.get("description", ""))
     if not desc:
         errors.append(f"{name}: frontmatter missing `description`")
     elif len(desc) > MAX_DESC:
-        msg = (f"{name}: description {len(desc)} chars > {MAX_DESC} limit "
-               f"(Codex rejects >1024; install.sh --agents auto-truncates the Codex copy)")
-        (warnings if name in DESC_LIMIT_GRANDFATHERED else errors).append(msg)
+        errors.append(f"{name}: description {len(desc)} chars > {MAX_DESC} limit "
+                      "(Codex and strict Agent Skills loaders reject it)")
     elif len(desc) < 40:
         warnings.append(f"{name}: description very short ({len(desc)} chars) — weak trigger surface")
     # body length
@@ -296,11 +389,13 @@ def lint_skill(skill_dir, denylist):
     if body_lines > MAX_BODY_LINES:
         warnings.append(f"{name}: body {body_lines} lines > {MAX_BODY_LINES} guideline (use references/ subfolder)")
 
-    # grounding: every skill declares `sources:`; hunt-* also declares report_count,
-    # unless the class is explicitly marked as having no citable disclosures.
+    # grounding: every skill declares `sources` in its trailing `## Provenance`
+    # section; hunt-* also declares report_count, unless the class is explicitly
+    # marked as having no citable disclosures.
+    prov = parse_provenance(body)
     grounding = errors if GROUNDING_STRICT else warnings
-    grounding += grounding_errors(name, fm)
-    grounding += citation_count_errors(name, fm)
+    grounding += grounding_errors(name, prov)
+    grounding += citation_count_errors(name, prov)
 
     # client-identifier denylist
     if denylist:

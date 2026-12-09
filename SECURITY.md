@@ -2,7 +2,7 @@
 
 ## Scope and authorized-use posture
 
-`claude-bughunter` is a knowledge bundle. It contains methodology, payloads, bypass tables, detection patterns, and reporting templates derived from publicly disclosed bug-bounty reports and authorized engagements.
+`llm-bughunter` is a knowledge bundle. It contains methodology, payloads, bypass tables, detection patterns, and reporting templates derived from publicly disclosed bug-bounty reports and authorized engagements.
 
 The skills are intended for use against assets you **own** or have **written authorization to assess**:
 
@@ -90,9 +90,9 @@ The bundle's `report-writing` and `bugcrowd-reporting` skills produce platform-r
 
 ## Responsible-use commitments by users of this bundle
 
-By using `claude-bughunter`, you acknowledge:
+By using `llm-bughunter`, you acknowledge:
 
-- You are responsible for ensuring you have authorization to test any target you point Claude at
+- You are responsible for ensuring you have authorization to test any target you point your agent at
 - You will respect program scope, RoE, and the spirit (not just the letter) of bug-bounty rules
 - You will not use the bundle to harm users of the targets you're testing (no real-PII exfiltration beyond what's necessary to demonstrate impact, no service degradation, no DoS)
 - You will follow the redaction protocols in `evidence-hygiene` when capturing and submitting evidence

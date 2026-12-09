@@ -1,6 +1,6 @@
 # Releasing the `cbh` CLI to PyPI
 
-The `cbh` command ships as the PyPI package **`claude-bughunter`**. Publishing is
+The `cbh` command ships as the PyPI package **`llm-bughunter`**. Publishing is
 automated by `.github/workflows/publish.yml` using **PyPI Trusted Publishing**
 (OIDC) — no API token is ever stored in the repo.
 
@@ -9,9 +9,9 @@ automated by `.github/workflows/publish.yml` using **PyPI Trusted Publishing**
 1. **Claim the name with a pending publisher** (before the first release, so no
    token is ever needed): on <https://pypi.org/manage/account/publishing/> add a
    *pending publisher* with exactly:
-   - PyPI project name: `claude-bughunter`
+   - PyPI project name: `llm-bughunter`
    - Owner: `elementalsouls`
-   - Repository: `Claude-BugHunter`
+   - Repository: `LLM-BugHunter`
    - Workflow name: `publish.yml`
    - Environment name: `pypi`
 2. **Create the `pypi` GitHub environment**: repo → Settings → Environments →
@@ -47,9 +47,9 @@ Flip the install docs from the git URL to the released package (three spots):
 `python3 scripts/cbh.py` paths stay valid as alternatives:
 
 ```bash
-pipx install claude-bughunter      # released, version-pinnable
+pipx install llm-bughunter      # released, version-pinnable
 # or, for the unreleased tip of main:
-pipx install git+https://github.com/elementalsouls/Claude-BugHunter
+pipx install git+https://github.com/kkazakov/LLM-BugHunter
 ```
 
 ## Verifying a build locally (optional, no publish)

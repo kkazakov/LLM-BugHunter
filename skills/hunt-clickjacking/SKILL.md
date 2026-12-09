@@ -1,8 +1,6 @@
 ---
 name: hunt-clickjacking
 description: "Hunt Clickjacking — missing X-Frame-Options / CSP frame-ancestors lets an attacker embed the target page in an invisible iframe and trick victims into clicking buttons they cannot see (UI redressing). Targets: login flows, money transfers, account settings, OAuth confirmation pages. Confirm by fetching the page, then PROVE it frames in a real browser and a sensitive state-changing action survives the cross-site context (SameSite cookies / framebusting JS can defeat it) — header-absence alone is not a finding."
-sources: hackerone_public, public_research
-report_count: 6
 ---
 
 ## What is Clickjacking
@@ -64,3 +62,8 @@ Confirm ALL of the following, or it is not exploitable:
 ## Proof Requirements
 
 A valid clickjacking report shows: (1) the target page rendered inside an attacker-controlled iframe in a real browser, (2) a sensitive state-changing action reachable by a framed click while the victim is authenticated (cookies survive the cross-site context), and (3) a screenshot/recording of the overlay. Reporting missing headers with no working frame PoC is a documentation-quality issue, not a vulnerability.
+
+## Provenance
+
+- sources: hackerone_public, public_research
+- report_count: 6

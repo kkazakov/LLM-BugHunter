@@ -1,12 +1,12 @@
-# `cbh` — claude-bughunter CLI
+# `cbh` — llm-bughunter CLI
 
-> **Secondary interface — slash commands are primary.** Inside a Claude Code conversation, use the slash commands (`/recon`, `/hunt`, `/triage`, `/report`, `/validate`, `/chain`, `/autopilot`, `/scope`, etc.) — they leverage the full skill content and the LLM's judgment.
+> **Two interfaces.** Inside a Claude Code conversation, use the slash commands (`/recon`, `/hunt`, `/triage`, `/report`, `/validate`, `/chain`, `/autopilot`, `/scope`, etc.) — they leverage the full skill content and the LLM's judgment.
 >
-> `cbh` is the **terminal-native deterministic runner** — use it when you're outside Claude Code, automating in CI/CD, running scheduled recon, or verifying labs reproducibly. Same skills, different execution model.
+> `cbh` is the **terminal-native deterministic runner** — use it when you're outside a conversational agent, automating in CI/CD, running scheduled recon, or verifying labs reproducibly. Same skills, different execution model.
 >
 > **Availability — three ways to run `cbh`:**
 > 1. **From a git clone** (no install): `python3 scripts/cbh.py <cmd>` — uses the live `skills/` + `docs/disclosed-reports/`.
-> 2. **Installed standalone** (works without the repo): `pipx install claude-bughunter` (released, version-pinnable; or `pipx install git+https://github.com/elementalsouls/Claude-BugHunter` for the tip of main, or `pip install .` from a clone). Gives you a global `cbh` backed by a bundled skill index; recon output goes to `./recon/` (override with `--out`), and skill/report pointers link to GitHub.
+> 2. **Installed standalone** (works without the repo): `pipx install llm-bughunter` (released, version-pinnable; or `pipx install git+https://github.com/kkazakov/LLM-BugHunter` for the tip of main, or `pip install .` from a clone). Gives you a global `cbh` backed by a bundled skill index; recon output goes to `./recon/` (override with `--out`), and skill/report pointers link to GitHub.
 > 3. It does **not** ship with the plugin — the plugin provides skills + slash commands only.
 >
 > Regenerate the bundled index after editing skills: `python3 scripts/gen_skill_index.py`.
@@ -15,12 +15,12 @@
 
 | Use case | Use this |
 |---|---|
-| Hunting a new target conversationally, applying judgment | **Slash commands** in Claude Code (`/hunt`, `/triage`, etc.) |
+| Hunting a new target conversationally, applying judgment | **Your agent** — the matching skills auto-load (slash commands `/hunt`, `/triage` on Claude Code) |
 | Building a chain across multiple primitives | **Slash commands** — LLM keeps state across the conversation |
 | Scheduled / CI / scripted runs | **`cbh`** — deterministic exit codes, identical output across runs |
 | Bulk passive recon (hundreds of subdomains) | **`cbh recon`** — real `subfinder`/`dig`/`curl`, no LLM in the loop |
 | Verifying labs / reproducing claims | **`cbh`** — every Phase 2 doc's curls work via `cbh` too |
-| Reading skills without Claude Code installed | **`cbh`** + browsing `skills/` and `docs/disclosed-reports/` |
+| Reading skills without an agent installed | **`cbh`** + browsing `skills/` and `docs/disclosed-reports/` |
 | Triage gate at PR time / pre-submit linting | **`cbh triage`** — deterministic keyword-match against the 7-Question Gate |
 
 The two interfaces consume the same content (`skills/` + `docs/disclosed-reports/`). They produce different outputs because they execute differently. Pick by context, not by preference.
@@ -31,7 +31,7 @@ The two interfaces consume the same content (`skills/` + `docs/disclosed-reports
 >
 > **Two HTTP-routing modes** within the CLI — pick what fits your setup:
 > 1. **Curl-only (default)** — stdlib HTTP, no Burp dependency. Works on any laptop with Python 3.9+.
-> 2. **Burp Suite integration** — `--burp` flag routes everything through Burp's proxy (default `127.0.0.1:8080`). Requests + responses land in Proxy → HTTP history; you can send any of them to Repeater/Intruder/Scanner/Collaborator. Pairs with the **Burp MCP server** (port 9876) for Claude-Code-conversational hunting.
+> 2. **Burp Suite integration** — `--burp` flag routes everything through Burp's proxy (default `127.0.0.1:8080`). Requests + responses land in Proxy → HTTP history; you can send any of them to Repeater/Intruder/Scanner/Collaborator. Pairs with the **Burp MCP server** (port 9876) for conversational hunting through your agent's MCP client.
 
 ## Install
 
@@ -82,7 +82,7 @@ cbh recon target.com   # auto-detected
 
 What happens after: every host `cbh recon` probes appears in Burp's Target → Site map. Each title-extracted live host is one click from Repeater. You drive the actual attacks from Burp; `cbh` did the bulk discovery + classification.
 
-**B. Burp MCP — conversational hunting via Claude Code.** If you've installed the Burp MCP server BApp extension (typical port `127.0.0.1:9876`) and registered it with Claude Code via `claude mcp add burp -s user -- java -jar ~/.BurpSuite/mcp-proxy/mcp-proxy-all.jar`, you can do the hunt loop entirely in a Claude conversation:
+**B. Burp MCP — conversational hunting through your agent's MCP client.** If you've installed the Burp MCP server BApp extension (typical port `127.0.0.1:9876`) and registered it with Claude Code via `claude mcp add burp -s user -- java -jar ~/.BurpSuite/mcp-proxy/mcp-proxy-all.jar`, you can do the hunt loop entirely in a Claude conversation:
 
 ```
 You:  cbh classified /api/users/42 as IDOR-prone. Send it to Burp Repeater
@@ -215,7 +215,7 @@ pbpaste | cbh scope import --text - --name acme -o scope.md   # pasted program-p
 Fills the `## In scope` / `## Out of scope` sections that `engine/scope.py` (and `/scope`)
 enforce. Public programs come from [bounty-targets-data](https://github.com/arkadiyt/bounty-targets-data),
 an hourly MIT-licensed dump of HackerOne, Bugcrowd, Intigriti and YesWeHack scopes; the file is
-cached for 6 hours under `~/.cache/claude-bughunter/` (`--refresh` to force, `--data FILE` to use
+cached for 6 hours under `~/.cache/llm-bughunter/` (`--refresh` to force, `--data FILE` to use
 a local copy, `CBH_CACHE_DIR` to move the cache). No API key is needed. For a private HackerOne
 program, save the HackerOne MCP server's `get_my_program` (or `get_program_scope`) result to a
 file and pass it with `--json`. `get_program_scope` reports `scope_total` / `scope_returned`

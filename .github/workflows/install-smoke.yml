@@ -71,9 +71,30 @@ jobs:
           echo "antigravity skills: $ag"
           [ "$ag" -eq "$want" ] || { echo "FAIL: --antigravity landed $ag skills, expected $want"; exit 1; }
           [ ! -d "$T/.gemini/antigravity/skills" ] || { echo "FAIL: skills landed in the wrong (antigravity/skills) path"; exit 1; }
+          # --omp must route to ~/.omp/agent/skills (omp native provider, priority 100)
+          HOME="$T" bash scripts/install.sh --omp --no-shell
+          ompn=$(find "$T/.omp/agent/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
+          echo "omp skills: $ompn"
+          [ "$ompn" -eq "$want" ] || { echo "FAIL: --omp landed $ompn skills, expected $want"; exit 1; }
+          # --omp wires the in-repo HackerOne MCP into ~/.omp/agent/mcp.json
+          HOME="$T" bash scripts/install.sh --omp --hackerone-mcp --no-shell >/dev/null
+          python3 - "$T/.omp/agent/mcp.json" <<'JSON'
+          import json, sys
+          cfg = json.load(open(sys.argv[1], encoding="utf-8"))
+          h1 = cfg["mcpServers"]["hackerone"]
+          assert h1["type"] == "stdio" and h1["command"] == "python3", h1
+          assert "url" not in h1, h1
+          JSON
+          # --normalize-frontmatter is a documented no-op: the repo copy is already
+          # standard, so an installed skill must stay byte-identical to the source.
+          out="$(HOME="$T" bash scripts/install.sh --omp --normalize-frontmatter --no-shell)"
+          echo "$out" | grep -q "no-op"
+          cmp skills/hunt-xss/SKILL.md "$T/.omp/agent/skills/hunt-xss/SKILL.md"
           # Codex normalization only edits bundle skills and their frontmatter.
           # Runs in its own HOME so it does not make $T/.agents a tracked harness
           # (which would break the untracked-copy preservation check below).
+          # (Kept as a guard: with standard frontmatter there is nothing to strip,
+          # but an unrelated skill in the destination must never be rewritten.)
           N="$(mktemp -d)"
           mkdir -p "$N/.agents/skills/unrelated"
           printf '%s\n' '---' 'description: external' 'sources: custom' '---' > "$N/unrelated.md"
@@ -92,13 +113,27 @@ jobs:
           echo "claude skills after uninstall: $left"
           rm -rf "$T"
 
+      - name: omp install/uninstall round-trip
+        run: |
+          set -euo pipefail
+          T="$(mktemp -d)"
+          HOME="$T" bash scripts/install.sh --omp --no-shell >/dev/null
+          test -d "$T/.omp/agent/skills/hunt-xss"
+          # An omp skill this bundle does not own must survive --uninstall.
+          mkdir -p "$T/.omp/agent/skills/unrelated"
+          printf '%s\n' 'custom omp copy' > "$T/.omp/agent/skills/unrelated/SKILL.md"
+          HOME="$T" bash scripts/install.sh --uninstall >/dev/null
+          test ! -e "$T/.omp/agent/skills/hunt-xss"
+          grep -qxF 'custom omp copy' "$T/.omp/agent/skills/unrelated/SKILL.md"
+          rm -rf "$T"
+
       - name: Uninstall preserves unrelated shell configuration
         run: |
           T="$(mktemp -d)"
           printf '%s\n' "echo 'reference: ~/.claude/scripts/hunt.sh'" '# Bug-bounty engagement scaffolding (local notes)' > "$T/.bashrc"
           cp "$T/.bashrc" "$T/expected"
           HOME="$T" ZDOTDIR="$T" bash scripts/install.sh --no-shell
-          printf '%s\n' '# Bug-bounty engagement scaffolding (bug-bounty-claude-skills)' 'source ~/.claude/scripts/hunt.sh' >> "$T/.bashrc"
+          printf '%s\n' '# Bug-bounty engagement scaffolding (llm-bughunter)' 'source ~/.claude/scripts/hunt.sh' >> "$T/.bashrc"
           HOME="$T" ZDOTDIR="$T" bash scripts/install.sh --uninstall
           cmp "$T/expected" "$T/.bashrc"
 
@@ -167,10 +202,19 @@ jobs:
           $env:TEMP = $tempProfile
           '{"mcpServers":{"burp":{"command":"synthetic-mcp","args":["argument with spaces"]}}}' |
             Set-Content -LiteralPath (Join-Path $HOME '.claude.json') -Encoding utf8
-          & ./scripts/install.ps1 -Agents -NormalizeFrontmatter -BurpMcp -NoProfile
+          & ./scripts/install.ps1 -Agents -Omp -NormalizeFrontmatter -BurpMcp -HackeroneMcp -NoProfile
           $skill = Join-Path $HOME '.agents/skills/hunt-fintech-graphql/SKILL.md'
           if ((Get-Content -LiteralPath $skill | Select-Object -First 6) -match '^(sources|report_count):') {
             throw "Codex copy still has non-standard frontmatter"
+          }
+          $ompSkill = Join-Path $HOME '.omp/agent/skills/hunt-fintech-graphql/SKILL.md'
+          if (-not (Test-Path -LiteralPath $ompSkill)) { throw "-Omp did not install skills" }
+          $ompMcp = Get-Content -LiteralPath (Join-Path $HOME '.omp/agent/mcp.json') -Raw | ConvertFrom-Json
+          if ($ompMcp.mcpServers.burp.type -ne 'stdio' -or
+              $ompMcp.mcpServers.burp.command -ne 'synthetic-mcp' -or
+              $ompMcp.mcpServers.burp.args[0] -ne 'argument with spaces' -or
+              $ompMcp.mcpServers.hackerone.type -ne 'stdio') {
+            throw "omp mcp.json was not written correctly"
           }
           $config = Get-Content -LiteralPath (Join-Path $HOME '.config/opencode/opencode.json') -Raw |
             ConvertFrom-Json

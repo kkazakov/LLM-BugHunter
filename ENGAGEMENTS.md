@@ -122,7 +122,7 @@ Findings were packaged into a client-facing red-team deliverable with embedded s
 | `redteam-mindset` | Engagement 02 |
 | `redteam-report-template` | Engagement 02 |
 
-Every other skill in `skills/` is **report-curated** (built from public disclosed bug-bounty / coordinated-disclosure / CVE corpus — see each skill's `## Disclosed Report Citations` section and frontmatter `sources:`) rather than engagement-derived. Both kinds of skill are valuable; the distinction matters because they're calibrated differently. Engagement-derived skills carry one real PoC's worth of evidence and the lessons of one live target. Report-curated skills carry the pattern depth of many real targets without first-hand reproduction.
+Every other skill in `skills/` is **report-curated** (built from public disclosed bug-bounty / coordinated-disclosure / CVE corpus — see each skill's `## Disclosed Report Citations` section and its `## Provenance` `sources` entry) rather than engagement-derived. Both kinds of skill are valuable; the distinction matters because they're calibrated differently. Engagement-derived skills carry one real PoC's worth of evidence and the lessons of one live target. Report-curated skills carry the pattern depth of many real targets without first-hand reproduction.
 
 ---
 
@@ -136,19 +136,28 @@ Concretely, "battle-tested" means:
 - **The training-platform exercises** are separately useful — primarily for new operators learning to use the bundle — but should NOT be conflated with the authorized engagements. The training platforms are deliberately-vulnerable; finding bugs in them validates the operator, not the bundle.
 
 What "battle-tested" does NOT mean (intentional honesty):
-- It does not mean every `hunt-*` skill in the bundle was used in every engagement. The engagement count is small; the bundle is broad. Most skills here have not seen a live engagement reproduction yet, and that fact is visible in each skill's `sources:` frontmatter (`engagement_*` vs `hackerone_public` / `github_security_advisories`).
+- It does not mean every `hunt-*` skill in the bundle was used in every engagement. The engagement count is small; the bundle is broad. Most skills here have not seen a live engagement reproduction yet, and that fact is visible in each skill's `## Provenance` `sources` entry (`engagement_*` vs `hackerone_public` / `github_security_advisories`).
 - It does not mean the engagements were comprehensive penetration tests of those clients. They were scoped engagements with specific deliverables; what they tested is reflected in the skills produced, not in the totality of what the clients' attack surfaces contain.
 
 This file is the calibration source. Readers who want to know "is the bundle's content backed by real engagement evidence" can read here and make their own determination at the abstraction level the SoWs permit.
 
 ---
 
-## How to Read the Frontmatter `sources:` Field on Individual Skills
+## How to Read the `sources` Entry on Individual Skills
 
-Each `skills/*/SKILL.md` declares its evidence basis. The convention used in this repo:
+Each `skills/*/SKILL.md` declares its evidence basis in its trailing `## Provenance`
+section (not in YAML frontmatter — frontmatter stays `name` + `description` so every
+harness loads the file unchanged). The convention used in this repo:
+
+```markdown
+## Provenance
+
+- sources: hackerone_public, github_security_advisories
+- report_count: 29
+```
 
 - `sources: hackerone_public, github_security_advisories, ...` — skill is **report-curated** from public disclosed corpus. Citations live in the `## Disclosed Report Citations` section of that skill.
 - `sources: authorized-engagement` — skill is **engagement-derived** from one of the engagements listed above. The lessons codified in the skill came from first-hand reproduction in a real target rather than from public reports.
 - `sources: <mixed>` — skill has both report-curated patterns AND engagement-derived sections (e.g. `cloud-iam-deep` after Workstream B added the Cognito Identity Pool chain).
 
-The honest claim for any skill in the bundle is what its `sources:` field says — not the README's headline. The README is the marketing; the skill frontmatter is the contract.
+The honest claim for any skill in the bundle is what its `sources` entry says — not the README's headline. The README is the marketing; the skill's provenance block is the contract.

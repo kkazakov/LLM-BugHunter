@@ -1,8 +1,6 @@
 ---
 name: hunt-cors
 description: "Hunt CORS Misconfiguration — origin-reflection with credentials, null-origin trust, subdomain-regex bypass (unanchored vs unescaped-dot vs prefix-only), pre-flight (OPTIONS) gating bypass, postMessage origin checks. High only when an attacker-controlled origin can perform a CREDENTIALED cross-origin read of sensitive data and you have proven it in a browser. Use when testing API endpoints, SPAs, or any app emitting Access-Control-* headers."
-report_count: 7
-sources: hackerone_public
 ---
 
 # HUNT-CORS — Cross-Origin Resource Sharing Misconfiguration
@@ -289,3 +287,8 @@ Every automated hit is a lead, not a finding. Reproduce 5a/5b in a browser.
 - Subdomain-takeover/XSS-assisted credentialed read: High/Critical
 - Reflects origin, no credentials / non-sensitive: Low–Informational
 - `ACAO: *` only (no creds possible): Informational unless data is secret
+
+## Provenance
+
+- sources: hackerone_public
+- report_count: 7

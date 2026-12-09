@@ -1,8 +1,6 @@
 ---
 name: hunt-fintech-graphql
 description: "Hunt fintech-specific GraphQL vulnerabilities: money-movement mutations (transfers, redemptions, withdrawals, card top-ups), ledger/balance/portfolio query IDOR, decimal-precision and rounding abuse, idempotency-key bypass enabling double-spend, KYC/PII field-level authorization gaps, and admin-override mutations reachable via mass assignment. Distinct from hunt-graphql, which owns generic GraphQL discovery and IDOR/mutation methodology — this skill owns the delta introduced when a GraphQL layer sits in front of a ledger, wallet, payments, banking, brokerage, or lending backend, where a resolver bug moves real money instead of just leaking data. Use when hunting a fintech, banking, payments, wallet, neobank, brokerage, or lending target that exposes a GraphQL API, or when a schema/response includes balance, transfer, ledger, redeem, quote, KYC, or account-linking fields."
-sources: owasp_api_top10_2023, public_research
-report_count: 0
 ---
 
 ## Why Fintech GraphQL Is a Different Risk Class
@@ -243,3 +241,8 @@ someone else's balance" is real impact; "I sent a malformed amount and got a 400
   live financial account is never included verbatim.
 - **`triage-validation`** — apply Gate 0 above before drafting; a fintech program's triage team
   will kill anything without a demonstrated ledger state change immediately.
+
+## Provenance
+
+- sources: owasp_api_top10_2023, public_research
+- report_count: 0

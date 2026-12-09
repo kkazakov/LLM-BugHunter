@@ -1,2 +1,2 @@
-"""claude-bughunter CLI package."""
+"""llm-bughunter CLI package."""
 __version__ = "2.1.0"

@@ -1,8 +1,6 @@
 ---
 name: recon-scope-triage
 description: Triage ASM/recon output for ownership before testing — separate the target's real assets from namespace-collision noise. Automated recon keyword-matches on the brand name, so for any target whose name is a common/dictionary word, the output is dominated by assets belonging to UNRELATED same-named companies (repos, cloud buckets, mobile apps, breach corpora, typosquats). Built from an authorized engagement where an ASM report's "Criticals" were overwhelmingly false positives and the combo/repos/mobile/bucket lists were polluted with unrelated same-named orgs. Use at the START of any engagement, immediately on receiving any ASM/recon/OSINT dataset, BEFORE testing anything.
-sources: authorized-engagement
-report_count: 1
 ---
 
 ## When to use this skill
@@ -87,3 +85,8 @@ On a real engagement against a dictionary-word brand, after clearing this noise 
 - **`redteam-mindset`** — "aggressive default" means probe every *owned* live surface; this skill defines which surfaces are owned so persistence isn't wasted on collisions.
 - **`hunt-spa-api`** — once an API host passes ownership triage, this is how you test it.
 - **`offensive-osint` / `osint-methodology`** — feed ownership anchors (verified domains, tenant brand, dev accounts) from OSINT into this triage.
+
+## Provenance
+
+- sources: authorized-engagement
+- report_count: 1

@@ -1,10 +1,8 @@
-![claude-bughunter banner](assets/banner-v2.svg)
+![LLM-BugHunter banner](assets/banner-v2.svg)
 
-# claude-bughunter
+# LLM-BugHunter
 
-> A self-contained Claude skill bundle for bug hunting and external red-team work · **85 skills** · 16 slash commands · **681 disclosed-report patterns** (633 now individually cited & auditable) across 24 core vulnerability classes · enterprise identity + infrastructure attack matrices · engagement-folder scaffolding · Burp MCP integration · battle-tested across authorized red-team and bug-hunting engagements, plus public training platforms (DVWA, OWASP Juice Shop, Hacker101, testphp.vulnweb.com).
-
-Built by **[Sachin Sharma](https://www.linkedin.com/in/sachinsharma8080/)** — Bug Hunting & GenAI Security Research.
+> A self-contained Agent Skills bundle for bug hunting and external red-team work that loads on any skills-capable harness · **85 skills** · 16 slash commands · **681 disclosed-report patterns** (633 now individually cited & auditable) across 24 core vulnerability classes · enterprise identity + infrastructure attack matrices · engagement-folder scaffolding · Burp MCP integration · battle-tested across authorized red-team and bug-hunting engagements, plus public training platforms (DVWA, OWASP Juice Shop, Hacker101, testphp.vulnweb.com).
 
 <p align="center">
   <sub>SPONSORED BY</sub>
@@ -29,7 +27,7 @@ Built by **[Sachin Sharma](https://www.linkedin.com/in/sachinsharma8080/)** — 
 
 ## What is this?
 
-`claude-bughunter` is a drop-in skill bundle for the [Claude Code skills system](https://docs.claude.com/en/docs/claude-code/skills). Install once and Claude Code stops being a chatbot and starts behaving like a senior bug-hunting researcher or red-team operator: it knows the techniques, the chain templates, the VRT mappings, the platform CVE chains, and the hygiene — and it stays in scope.
+`LLM-BugHunter` is a drop-in skill bundle in the open Agent Skills format (`SKILL.md` = `name` + `description` frontmatter + Markdown), so it loads unchanged on any harness that reads that format — Claude Code, OpenCode, Codex CLI, Hermes Agent, Google AntiGravity, omp, and anything else that follows the spec. Install once and your agent stops being a chatbot and starts behaving like a senior bug-hunting researcher or red-team operator: it knows the techniques, the chain templates, the VRT mappings, the platform CVE chains, and the hygiene — and it stays in scope.
 
 Four layers stack:
 
@@ -44,22 +42,22 @@ All triggered automatically by topic — describe what you're testing in plain E
 
 ## Quickstart
 
-**Option A — install as a Claude Code plugin (recommended).** From inside Claude Code:
+**Option A — install as a plugin (Claude Code).** From inside Claude Code:
 
 ```text
-/plugin marketplace add elementalsouls/Claude-BugHunter
-/plugin install claude-bughunter@elementalsouls
+/plugin marketplace add kkazakov/LLM-BugHunter
+/plugin install llm-bughunter@kkazakov
 ```
 
-All 85 skills + 16 commands load namespaced under `claude-bughunter:` and update when you bump the plugin version — no files copied into `~/.claude/`.
+All 85 skills + 16 commands load namespaced under `llm-bughunter:` and update when you bump the plugin version — no files copied into `~/.claude/`.
 
 **A HackerOne account is optional.** The install asks for a HackerOne API username and token. They only let the HackerOne MCP read your private programs and your own reports; leave both blank if you don't need that. Every skill, command and the MCP's public tools (duplicate search, program scope) work without them.
 
 **Option B — copy install (no plugin system / pin to a clone):**
 
 ```bash
-git clone https://github.com/elementalsouls/Claude-BugHunter.git
-cd Claude-BugHunter
+git clone https://github.com/kkazakov/LLM-BugHunter.git
+cd LLM-BugHunter
 ```
 
 ```bash
@@ -76,15 +74,19 @@ Both copy the skills + commands into `~/.claude/` (macOS/Linux) or `%USERPROFILE
 
 | Path | 85 skills + 16 slash commands | `cbh` CLI | `hunt` scaffolder |
 |---|---|---|---|
-| **A — plugin** | ✅ namespaced under `claude-bughunter:` | ➕ separate `pipx install` | ❌ clone-only |
+| **A — plugin** | ✅ namespaced under `llm-bughunter:` | ➕ separate `pipx install` | ❌ clone-only |
 | **B — copy install** | ✅ copied into `~/.claude/` | ✅ from the clone | ✅ from the clone |
 
-The plugin is the fastest path to the skills + slash commands. The terminal-native
-`cbh` runner installs standalone — `pipx install claude-bughunter` (or `pipx install git+https://github.com/elementalsouls/Claude-BugHunter` for the tip of main)
-— so plugin users can add it without a full clone (see [`cbh` CLI](docs/cbh-cli.md)).
+The plugin is the fastest path to the skills + slash commands on Claude Code. The
+terminal-native `cbh` runner installs from this repo — `pipx install git+https://github.com/kkazakov/LLM-BugHunter`
+— or runs straight from a clone as `python3 scripts/cbh.py` (see [`cbh` CLI](docs/cbh-cli.md)).
 The `hunt` engagement scaffolder ships with the clone (Option B).
 
-That's it. Open Claude Code and describe what you're testing in plain English — the right skill loads automatically, no invocation by name:
+On any other harness, skip Option A and use `bash scripts/install.sh --all`
+(`pwsh ./scripts/install.ps1 -All` on Windows) — it detects the harnesses you have
+and copies `skills/` into each one's skills directory. Then start your agent and
+describe what you're testing in plain English — the right skill loads automatically,
+no invocation by name:
 
 ```text
 > Testing acme.com — an in-scope HackerOne target. Run recon and rank the surface.
@@ -106,9 +108,9 @@ That's it. Open Claude Code and describe what you're testing in plain English �
 
 ## Runs on multiple agent harnesses
 
-![One install, agent harnesses — Claude Code, OpenCode, Codex CLI, Hermes Agent, Google AntiGravity](assets/harness-routing.svg)
+![One install, agent harnesses — Claude Code, OpenCode, Codex CLI, Hermes Agent, Google AntiGravity, omp](assets/harness-routing.svg)
 
-The skills are plain [Agent Skills](https://docs.claude.com/en/docs/claude-code/skills) — the same `SKILL.md` format that **Claude Code · OpenCode · OpenAI Codex CLI · Hermes Agent · Google AntiGravity** all load. One command installs them everywhere:
+The skills are plain [Agent Skills](https://agentskills.io) — the same `SKILL.md` format that **Claude Code · OpenCode · OpenAI Codex CLI · Hermes Agent · Google AntiGravity · omp** all load. Frontmatter is exactly `name` + `description` on every skill, so no per-harness rewriting happens anywhere. One command installs them everywhere:
 
 ```bash
 # macOS / Linux
@@ -125,25 +127,13 @@ pwsh ./scripts/install.ps1 -All -BurpMcp
 | **OpenAI Codex CLI** | `~/.agents/skills/` | `--agents` |
 | **Hermes Agent** | `~/.hermes/skills/` | `--hermes` |
 | **Google AntiGravity** | `~/.gemini/config/skills/` | `--antigravity` |
+| **omp** | `~/.omp/agent/skills/` (native) & `~/.agents/skills/` | `--omp` / `--agents` |
 
-`--all` (`-All`) detects installed harnesses and copies skills to each harness's path (`~/.claude/skills`, `~/.agents/skills`, `~/.hermes/skills`, `~/.gemini/config/skills`); `--burp-mcp` (`-BurpMcp`) wires the Burp MCP server into each. The full *knowledge* layer ports to all five — the slash commands and `/hunt` engine stay Claude-Code-only by design.
+`--all` (`-All`) detects installed harnesses and copies skills to each harness's path (`~/.claude/skills`, `~/.agents/skills`, `~/.hermes/skills`, `~/.gemini/config/skills`, `~/.omp/agent/skills`); `--burp-mcp` (`-BurpMcp`) wires the Burp MCP server into each. The full *knowledge* layer ports to all six — the slash commands and `/hunt` engine stay Claude-Code-only by design, and the deterministic `cbh` CLI + `engine/` modules are the portable execution layer.
 
 → [Multi-harness guide](docs/multi-harness.md)
 
 ---
-
-## Star History
-
-<a href="https://github.com/elementalsouls/Claude-BugHunter/stargazers">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="assets/star-history-dark.svg" />
-   <source media="(prefers-color-scheme: light)" srcset="assets/star-history-light.svg" />
-   <img alt="Star history chart for Claude-BugHunter" src="assets/star-history-light.svg" width="840" />
- </picture>
-</a>
-
-<sub>Chart is self-hosted — regenerate with `python3 scripts/gen_star_history.py` (needs `gh auth login`).
-Refreshes automatically each day via `.github/workflows/star-history.yml`.</sub>
 
 ---
 
@@ -204,30 +194,11 @@ A 6-phase, non-linear workflow — **recon → map & rank → hunt → validate 
 
 These skills are intended for assets you **own** or have **written authorization to assess** (bug-bounty in-scope assets, pentest engagement letters, CTF challenges, your own infrastructure).
 
-The skills include validation gates that auto-trigger when you point Claude at unverified third-party targets — `triage-validation`'s 7-Question Gate explicitly asks whether the asset is in scope (Q3) and on the program's accepted-impact list (Q2). The `bugcrowd-reporting` skill includes researcher-side hygiene (Bugcrowdninja alias, account-state restoration, friendly-tester posture) that signals legitimate authorized testing to the target's fraud team.
+The skills include validation gates that auto-trigger when you point your agent at unverified third-party targets — `triage-validation`'s 7-Question Gate explicitly asks whether the asset is in scope (Q3) and on the program's accepted-impact list (Q2). The `bugcrowd-reporting` skill includes researcher-side hygiene (Bugcrowdninja alias, account-state restoration, friendly-tester posture) that signals legitimate authorized testing to the target's fraud team.
 
 The bundle explicitly **excludes**: weaponizing 0-days against unauthorized targets, post-exploitation tooling, malware development, mass-targeting infrastructure. See [`SECURITY.md`](SECURITY.md) for the full posture.
 
-> **Heads-up — Anthropic runtime cyber safeguards.** Anthropic's models apply real-time safeguards that **block "vulnerability exploitation or offensive security tooling development" by default** — so even *authorized, in-scope* work can hit a refusal that isn't this bundle's doing. If you do authorized offensive security (pentest / bug bounty / red team), enroll in Anthropic's **free, application-based [Cyber Verification Program (CVP)](https://claude.com/form/cyber-use-case)** to get safeguards adjusted for legitimate dual-use work. (Mass data exfiltration and ransomware development stay prohibited and are *not* adjustable.) Details: [Anthropic — real-time cyber safeguards](https://support.claude.com/en/articles/14604842-real-time-cyber-safeguards-on-claude).
-
-### Why your model switched mid-session
-
-Separate from refusals, and easy to miss. On **Opus 5**, a narrow set of higher-risk cyber requests —
-Anthropic names *exploit generation*, *binary-based vulnerability scanning* and *penetration testing* —
-**fall back to Opus 4.8** rather than being refused. You get a notice and the response is labelled with
-the model that answered, but in a long agentic run that is easy to scroll past, so it can look like
-Opus 5 quietly got worse. See [why Claude switched models](https://support.claude.com/en/articles/16049681-why-claude-switched-models-in-your-conversation-with-opus-5).
-
-What to do depends on what you are actually doing:
-
-| Situation | What helps |
-|---|---|
-| **Auditing your own code** — reviewing a repo you own for defects | Say so. "Defensive review of my own repo", "check this against the OWASP Top 10", "secure refactor to remediate" describe the work accurately and read as remediation. This is not a workaround; the work genuinely is defensive. |
-| **Authorized offensive work** — live engagement, PoC for a bounty submission | This is what the bundle is for, and the supported route is [CVP](https://claude.com/form/cyber-use-case). Do not reword an offensive engagement to look defensive to get past a classifier — enroll instead. |
-| **You just want the switching off** | Settings → Capabilities disables automatic model switching. |
-
-`/hunt` states the engagement frame (authorized, scope-bounded, remediable finding) on its first turn
-for exactly this reason — engagement context belongs in the session explicitly, not implied.
+> **Scope enforcement is harness-independent; model safety behaviour is not.** Authorization is enforced by the bundle itself, not by any vendor's guardrails: `engine/scope.py` is default-deny (an asset that is not in the declared scope is not tested), and `triage-validation`'s 7-Question Gate asks whether the asset is in scope (Q3) and on the accepted-impact list (Q2) before a finding is written up. Model-runtime refusals and safety classifiers, by contrast, differ per vendor and per model — if a run is refused, that is the model's policy, not this bundle's. Model-specific runtime notes (e.g. Anthropic's cyber safeguards) live in [docs/multi-harness.md](docs/multi-harness.md#claude-model-runtime-notes-anthropic).
 
 ---
 
@@ -252,7 +223,7 @@ for exactly this reason — engagement context belongs in the session explicitly
 
 ## Why this exists
 
-Most bug-hunting Claude setups are either too generic (one big "security" prompt) or too fragmented (you bookmark 30 disclosed reports and re-read them every engagement). Neither scales past the second target.
+Most bug-hunting agent setups are either too generic (one big "security" prompt) or too fragmented (you bookmark 30 disclosed reports and re-read them every engagement). Neither scales past the second target.
 
 This bundle was built and validated through authorized engagements that exposed different capability gaps:
 
@@ -271,7 +242,7 @@ This bundle was built and validated through authorized engagements that exposed 
 4. **No client-facing deliverable format** — bug-bounty report templates don't fit enterprise red-team where output is a 50KB+ MD + DOCX with embedded screenshots → `redteam-report-template`
 5. **No post-credential escalation model** — when recon yielded credentials (AWS keys, JWTs, GCP JSON), it was unclear what they granted or how to escalate → `cloud-iam-deep`
 
-The per-class `hunt-*` skills address gap-zero (*"what should I look for in webapps"*) — the original 24 codifying patterns from 681 disclosed HackerOne reports, with 20+ framework/surface skills added by the community v3 expansion — Claude knows the actual chain templates real triagers paid for, not abstract OWASP Top 10. The enterprise-platform and red-team-tradecraft layers address what bug-bounty alone cannot: external red-team engagements against monitored enterprise targets.
+The per-class `hunt-*` skills address gap-zero (*"what should I look for in webapps"*) — the original 24 codifying patterns from 681 disclosed HackerOne reports, with 20+ framework/surface skills added by the community v3 expansion — your agent knows the actual chain templates real triagers paid for, not abstract OWASP Top 10. The enterprise-platform and red-team-tradecraft layers address what bug-bounty alone cannot: external red-team engagements against monitored enterprise targets.
 
 ---
 
@@ -313,7 +284,7 @@ The per-class `hunt-*` skills address gap-zero (*"what should I look for in weba
 
 ## About
 
-Operational tradecraft accumulated across bug-bounty engagements and authorized pentests, codified into Claude skills. Platform-agnostic — slot into any engagement workflow you already use, or none.
+Operational tradecraft accumulated across bug-bounty engagements and authorized pentests, codified into agent skills. Platform-agnostic — slot into any engagement workflow you already use, or none.
 
 **Author:** [ElementalSoul](https://github.com/elementalsouls) · GenAI Security Research
 
@@ -342,8 +313,10 @@ This project is dual-licensed:
 
 To be precise about the boundary: **`*.py`, `*.sh`, and other source files are MIT; `*.md` documentation, wordlists, regex catalogs, and rubrics are CC BY 4.0.**
 
-Reuse the content freely — including commercially — as long as you credit **Sachin Sharma / Claude-BugHunter** and link back to this repository. See [`NOTICE`](NOTICE) for upstream-skills attribution.
+Reuse the content freely — including commercially — as long as you credit **Sachin Sharma / LLM-BugHunter** and link back to this repository. See [`NOTICE`](NOTICE) for upstream-skills attribution.
+
+**Forked from** [elementalsouls/Claude-BugHunter](https://github.com/elementalsouls/Claude-BugHunter) (MIT) by [Sachin Sharma](https://www.linkedin.com/in/sachinsharma8080/); upstream content © Sachin Sharma.
 
 ---
 
-> *"Give Claude the right skill and it stops being a chatbot. It becomes an operator."*
+> *"Give your agent the right skill and it stops being a chatbot. It becomes an operator."*

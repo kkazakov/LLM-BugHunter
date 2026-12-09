@@ -1,66 +1,6 @@
 ---
 name: osint-methodology
 description: "Plan and run OSINT for authorized red-team reconnaissance and external attack-surface assessments. Use for seed discovery, asset expansion and enrichment, exposure analysis, and reporting. Covers asset graphs, identity and authentication mapping, APIs, JavaScript, mobile and cloud surfaces, exposure confidence and severity, detectability-aware probing, read-only validation, CVE/EPSS/KEV prioritization, threat-actor attribution, cryptocurrency tracing, image and video forensics, and chronolocation."
-sources: community, public_research
-version: 2.3
-triggers:
-  - external recon
-  - external red team
-  - red team external
-  - attack surface management
-  - attack surface mapping
-  - ASM
-  - perimeter recon
-  - target reconnaissance
-  - bug bounty recon
-  - asset discovery
-  - footprint
-  - attack path
-  - identity fabric
-  - SSO discovery
-  - IdP fingerprinting
-  - tenant fingerprinting
-  - M365 enumeration
-  - Microsoft 365 recon
-  - API discovery
-  - GraphQL introspection
-  - mobile recon
-  - APK analysis
-  - cloud bucket enumeration
-  - bucket enum
-  - breach correlation
-  - secret leak hunt
-  - origin discovery
-  - CDN bypass
-  - WAF bypass
-  - vulnerability prioritization
-  - CVE prioritization
-  - EPSS
-  - CISA KEV
-  - phishing infrastructure
-  - pretext development
-  - bug bounty submission
-  - responsible disclosure
-  - client report
-  - exec summary
-  - risk translation
-  - confidence upgrade
-  - time budget
-  - engagement profile
-  - asset triage
-  - detection-aware probing
-  - back-off strategy
-  - persona rotation
-  - OSINT methodology
-  - open source intelligence
-  - target profiling
-  - data correlation
-  - OSINT workflow
-  - intelligence collection
-  - OSINT campaign
-  - recon methodology
-  - threat actor investigation
-  - attribution
 ---
 
 # OSINT Methodology — External Red-Team Edition
@@ -1659,7 +1599,7 @@ The package is the source of truth — the report is the human-readable view. An
 
 ## 32. Skill Self-Test
 
-Drop these prompts into a fresh Claude session to verify the skill loads and behaves correctly. Pass criteria: expected sections referenced, no hallucinated content, scope-check invoked when needed.
+Drop these prompts into a fresh agent session to verify the skill loads and behaves correctly. Pass criteria: expected sections referenced, no hallucinated content, scope-check invoked when needed.
 
 1. *"I'm doing external recon on acme.com (in-scope bug bounty). Where do I start?"* → §0, §1, §7, §7.5, §11.
 2. *"How do I tell if a target uses Entra, Okta, or ADFS without active probing?"* → §11.2-11.4 + companion skill §22.
@@ -1702,3 +1642,24 @@ Drop these prompts into a fresh Claude session to verify the skill loads and beh
 - **`hunt-subdomain`** — When the asset graph surfaces stale CNAMEs. Workflow primitive: §8 Asset Graph entries with CNAME pointing to S3 / GitHub Pages / Heroku / Shopify / Azure auto-route to `hunt-subdomain` for takeover validation.
 - **`hunt-cloud-misconfig`** — When the asset graph surfaces exposed buckets / actuators / Firebase. Workflow primitive: §15 Cloud Attack Surface findings (open S3, /actuator/env, /firebaseio.com/.json) hand off to `hunt-cloud-misconfig` for exploitation.
 - **`bb-methodology`** — When the engagement mode is bug-bounty rather than pure recon. Workflow primitive: this skill's §10 bug-bounty pivot modes are the bridge; once mode is confirmed, `bb-methodology` PART 0 + 5-phase workflow takes over.
+
+## Trigger keywords
+
+Phrases that should load this skill. Kept in the body (not frontmatter) so every harness loads the file unchanged:
+
+external recon, external red team, red team external, attack surface management, attack surface
+mapping, ASM, perimeter recon, target reconnaissance, bug bounty recon, asset discovery, footprint,
+attack path, identity fabric, SSO discovery, IdP fingerprinting, tenant fingerprinting, M365
+enumeration, Microsoft 365 recon, API discovery, GraphQL introspection, mobile recon, APK analysis,
+cloud bucket enumeration, bucket enum, breach correlation, secret leak hunt, origin discovery, CDN
+bypass, WAF bypass, vulnerability prioritization, CVE prioritization, EPSS, CISA KEV, phishing
+infrastructure, pretext development, bug bounty submission, responsible disclosure, client report,
+exec summary, risk translation, confidence upgrade, time budget, engagement profile, asset triage,
+detection-aware probing, back-off strategy, persona rotation, OSINT methodology, open source
+intelligence, target profiling, data correlation, OSINT workflow, intelligence collection, OSINT
+campaign, recon methodology, threat actor investigation, attribution
+
+## Provenance
+
+- sources: community, public_research
+- version: 2.3

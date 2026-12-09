@@ -1,5 +1,5 @@
 # =====================================================================
-# install.ps1 - Install Claude-BugHunter bundle (Windows / PowerShell)
+# install.ps1 - Install LLM-BugHunter bundle (Windows / PowerShell)
 #
 # Native Windows port of install.sh. No WSL, no bash required.
 # Requires: Windows PowerShell 5.1+ or PowerShell 7+.
@@ -13,21 +13,25 @@
 # MULTI-HARNESS FLAGS (skills only - the SKILL.md files. Slash commands,
 # the plugin marketplace, and the /hunt engine are Claude-Code-specific and do
 # NOT port; other harnesses get the knowledge, not the orchestration):
-#   -Agents        force-copy skills -> ~\.agents\skills\  (Codex; OpenCode reads ~\.claude)
+#   -Agents        force-copy skills -> ~\.agents\skills\  (Codex; OpenCode reads ~\.claude;
+#                  omp also reads this directory via its `agents` provider)
 #   -Hermes        force-copy skills -> ~\.hermes\skills\   (Hermes Agent)
 #   -AntiGravity   force-copy skills -> ~\.gemini\config\skills\ (Google AntiGravity)
+#   -Omp           force-copy skills -> ~\.omp\agent\skills\ (omp native provider)
 #   -All           DETECT installed harnesses and install to each: Claude always, ~\.agents
 #                  if Codex is present, ~\.hermes if Hermes is present, ~\.gemini\config\skills
-#                  if Google AntiGravity is present. With -BurpMcp it
-#                  wires Burp only into the detected harnesses. (-Agents/-Hermes/-AntiGravity still
-#                  force a path regardless of detection.)
+#                  if Google AntiGravity is present, ~\.omp\agent\skills if omp is present.
+#                  With -BurpMcp it wires Burp only into the detected harnesses.
+#                  (-Agents/-Hermes/-AntiGravity/-Omp still force a path regardless of detection.)
 #   -BurpMcp       wire your existing Burp MCP server into the selected harnesses'
 #                  configs (opt-in; backs up each config first; uses python)
 #   -HackeroneMcp  wire the in-repo HackerOne MCP (mcp\hackerone\server.py) into the
 #                  selected harnesses (opt-in; carries HACKERONE_API_* env if set)
 #   -NormalizeFrontmatter
-#                  strip non-standard keys (sources/report_count) from the NON-Claude
-#                  copies - only needed if a harness rejects unknown frontmatter keys
+#                  accepted for backwards compatibility; NO-OP. Every SKILL.md already
+#                  ships standard frontmatter (name + description only, description
+#                  <= 1024 chars), enforced by scripts/lint_skills.py and
+#                  tests/test_frontmatter_standard.py
 #   -NoProfile     don't modify any PowerShell profile; just print the dot-source line
 #   -Uninstall     remove this bundle's footprint via the install manifest; skills a
 #                  sibling bundle (e.g. claude-osint) still owns are kept
@@ -44,6 +48,7 @@ param(
     [switch] $Agents,
     [switch] $Hermes,
     [switch] $AntiGravity,
+    [switch] $Omp,
     [switch] $All,
     [switch] $BurpMcp,
     [switch] $HackeroneMcp,
@@ -59,7 +64,7 @@ $ErrorActionPreference = 'Stop'
 $RepoDir    = Split-Path -Parent $PSScriptRoot            # parent of scripts\
 $BackupDest = $null
 
-$BundleName   = 'claude-bughunter'
+$BundleName   = 'llm-bughunter'
 $ManifestDir  = Join-Path $HOME '.claude\.skill-manifests'
 $Manifest     = Join-Path $ManifestDir "$BundleName.txt"
 $HarnessManifestDir = Join-Path $ManifestDir "$BundleName-harnesses"
@@ -172,10 +177,10 @@ function Install-Skills([string] $Dest, [string] $Label) {
 }
 
 # --- flag plumbing -----------------------------------------------------
-$DO_AGENTS = [bool]$Agents; $DO_HERMES = [bool]$Hermes; $DO_ANTIGRAVITY = [bool]$AntiGravity; $DO_MCP = [bool]$BurpMcp; $DO_H1_MCP = [bool]$HackeroneMcp
+$DO_AGENTS = [bool]$Agents; $DO_HERMES = [bool]$Hermes; $DO_ANTIGRAVITY = [bool]$AntiGravity; $DO_OMP = [bool]$Omp; $DO_MCP = [bool]$BurpMcp; $DO_H1_MCP = [bool]$HackeroneMcp
 $NORMALIZE = [bool]$NormalizeFrontmatter; $DETECT = [bool]$All
 $DO_UNINSTALL = [bool]$Uninstall; $NO_PROFILE = [bool]$NoProfile
-$HAS_CLAUDE = $false; $HAS_OPENCODE = $false; $HAS_CODEX = $false; $HAS_HERMES = $false; $HAS_ANTIGRAVITY = $false
+$HAS_CLAUDE = $false; $HAS_OPENCODE = $false; $HAS_CODEX = $false; $HAS_HERMES = $false; $HAS_ANTIGRAVITY = $false; $HAS_OMP = $false
 
 # --- Uninstall ---------------------------------------------------------
 function Uninstall-Bundle {
@@ -194,6 +199,7 @@ function Uninstall-Bundle {
         agents = (Join-Path $HOME '.agents')
         hermes = (Join-Path $HOME '.hermes')
         antigravity = (Join-Path $HOME '.gemini\config')
+        omp = (Join-Path $HOME '.omp\agent')
     }
     $trackedHarnesses = @($extraRoots.Keys | Where-Object {
         Test-Path -LiteralPath (Join-Path $HarnessManifestDir $_) -PathType Leaf
@@ -231,7 +237,7 @@ function Uninstall-Bundle {
 
     # Clean only the installer stanza in the current user's profiles.
     $dotLine = '. "$HOME\.claude\scripts\hunt.ps1"'
-    $installerComment = '# Bug-bounty engagement scaffolding (Claude-BugHunter)'
+    $installerComment = '# Bug-bounty engagement scaffolding (LLM-BugHunter)'
     $profiles = @(
         $PROFILE.CurrentUserCurrentHost,
         $PROFILE.CurrentUserAllHosts
@@ -258,19 +264,22 @@ if ($DETECT) {
     if ((Get-Command codex -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path $HOME '.codex'))) { $HAS_CODEX = $true }
     if ((Get-Command hermes -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path $HOME '.hermes'))) { $HAS_HERMES = $true }
     if ((Get-Command antigravity -ErrorAction SilentlyContinue) -or (Get-Command agy -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path $HOME '.gemini\config'))) { $HAS_ANTIGRAVITY = $true }
+    if ((Get-Command omp -ErrorAction SilentlyContinue) -or (Test-Path (Join-Path $HOME '.omp'))) { $HAS_OMP = $true }
     Write-Host "Detecting installed harnesses:"
     if ($HAS_CLAUDE)      { Write-Host "  + Claude Code        -> ~\.claude\skills" }
     if ($HAS_OPENCODE)    { Write-Host "  + OpenCode           -> reads ~\.claude\skills (MCP wired separately)" }
     if ($HAS_CODEX)       { Write-Host "  + Codex CLI          -> ~\.agents\skills" }
     if ($HAS_HERMES)      { Write-Host "  + Hermes Agent       -> ~\.hermes\skills" }
     if ($HAS_ANTIGRAVITY) { Write-Host "  + Google AntiGravity -> ~\.gemini\config\skills" }
-    if (-not ($HAS_OPENCODE -or $HAS_CODEX -or $HAS_HERMES -or $HAS_ANTIGRAVITY)) {
-        Write-Host "  (only Claude Code detected -- installing there. Force others with -Agents / -Hermes / -AntiGravity.)"
+    if ($HAS_OMP)         { Write-Host "  + omp                -> ~\.omp\agent\skills" }
+    if (-not ($HAS_OPENCODE -or $HAS_CODEX -or $HAS_HERMES -or $HAS_ANTIGRAVITY -or $HAS_OMP)) {
+        Write-Host "  (only Claude Code detected -- installing there. Force others with -Agents / -Hermes / -AntiGravity / -Omp.)"
     }
     Write-Host ''
     if ($HAS_CODEX)       { $DO_AGENTS = $true }
     if ($HAS_HERMES)      { $DO_HERMES = $true }
     if ($HAS_ANTIGRAVITY) { $DO_ANTIGRAVITY = $true }
+    if ($HAS_OMP)         { $DO_OMP = $true }
 }
 
 if (-not (Test-Path -LiteralPath $SkillsSource -PathType Container)) {
@@ -279,8 +288,8 @@ if (-not (Test-Path -LiteralPath $SkillsSource -PathType Container)) {
 $skillCount = (Get-ChildItem -LiteralPath $SkillsSource -Directory).Count
 
 # --- Claude Code (always): skills + commands + hunt.ps1 ----------------
-Write-Host "Installing Claude-BugHunter bundle from $RepoDir"
-if ($DO_AGENTS -or $DO_HERMES -or $DO_ANTIGRAVITY) { Write-Host "(multi-harness mode)" }
+Write-Host "Installing LLM-BugHunter bundle from $RepoDir"
+if ($DO_AGENTS -or $DO_HERMES -or $DO_ANTIGRAVITY -or $DO_OMP) { Write-Host "(multi-harness mode)" }
 Write-Host ''
 
 Install-Skills (Join-Path $HOME '.claude\skills') 'skills'
@@ -325,7 +334,7 @@ if ($NO_PROFILE) {
         }
     }
     if ($needLine) {
-        $new = "# Bug-bounty engagement scaffolding (Claude-BugHunter)`r`n$dotLine`r`n"
+        $new = "# Bug-bounty engagement scaffolding (LLM-BugHunter)`r`n$dotLine`r`n"
         if (Test-Path -LiteralPath $prof) {
             Add-Content -LiteralPath $prof -Value "`r`n$new" -Encoding UTF8
         } else {
@@ -360,54 +369,6 @@ function Record-Harness([string] $Label) {
 if ($DO_AGENTS) {
     Install-Skills (Join-Path $HOME '.agents\skills') 'agents'
     Record-Harness 'agents'
-    $py = Get-Python
-    if ($py) {
-        # Inline truncation script (ports the bash heredoc verbatim).
-        $trunc = @"
-import os, re, sys
-root, strip_extra = sys.argv[1], sys.argv[2] == '1'
-LIMIT = 1024
-# Limit edits to copies from this bundle. The destination may contain
-# independently installed skills and symlinks.
-for name in sorted(os.listdir(sys.argv[3])):
-    if not os.path.isdir(os.path.join(sys.argv[3], name)):
-        continue
-    p = os.path.join(root, name, 'SKILL.md')
-    if os.path.islink(os.path.dirname(p)) or os.path.islink(p) or not os.path.isfile(p):
-        continue
-    lines = open(p, encoding='utf-8').read().split('\n')
-    if not lines or lines[0] != '---':
-        continue
-    try:
-        end = lines.index('---', 1)
-    except ValueError:
-        continue
-    out, changed = [], False
-    for i, line in enumerate(lines):
-        m = re.match(r'^description:\s*(.*)$', line) if 0 < i < end else None
-        if m:
-            val = m.group(1)
-            quoted = len(val) >= 2 and val[0] == val[-1] and val[0] in '"'"'"'"'
-            inner = val[1:-1] if quoted else val
-            if len(inner) > LIMIT:
-                cut = inner[:LIMIT - 2].rsplit(' ', 1)[0].rstrip(' ,;:_-')
-                line = 'description: "' + cut + '..."'
-                changed = True
-                print('    truncated ' + name + ' description ' + str(len(inner)) + '->' + str(len(cut)+1) + ' (Codex 1024 limit)')
-        if strip_extra and 0 < i < end and re.match(r'^(sources|report_count):\s', line):
-            changed = True
-            continue
-        out.append(line)
-    if changed:
-        open(p, 'w', encoding='utf-8').write('\n'.join(out))
-"@
-        $truncFile = Join-Path $env:TEMP 'cbh_trunc.py'
-        Write-HuntFile $truncFile $trunc
-        $pyExe = $py[0]
-        $pyRest = @($py | Select-Object -Skip 1) + @($truncFile, (Join-Path $HOME '.agents\skills'), "$(if ($NORMALIZE) { '1' } else { '0' })", $SkillsSource)
-        & $pyExe $pyRest
-        Remove-Item -LiteralPath $truncFile -Force -ErrorAction SilentlyContinue
-    }
 }
 if ($DO_HERMES) {
     Install-Skills (Join-Path $HOME '.hermes\skills') 'hermes'
@@ -416,6 +377,19 @@ if ($DO_HERMES) {
 if ($DO_ANTIGRAVITY) {
     Install-Skills (Join-Path $HOME '.gemini\config\skills') 'antigravity'
     Record-Harness 'antigravity'
+}
+if ($DO_OMP) {
+    Install-Skills (Join-Path $HOME '.omp\agent\skills') 'omp'
+    Record-Harness 'omp'
+}
+
+# -NormalizeFrontmatter is kept for backwards compatibility only: every SKILL.md
+# already ships standard frontmatter (name + description, description <= 1024),
+# enforced by scripts/lint_skills.py and tests/test_frontmatter_standard.py, so
+# there is nothing left to strip or truncate in any copy.
+if ($NORMALIZE) {
+    Write-Host "  -NormalizeFrontmatter: no-op -- the bundle's frontmatter is already standard."
+    Write-Host ''
 }
 
 # --- opt-in Burp / HackerOne MCP wiring -------------------------------
@@ -426,16 +400,18 @@ if ($DO_MCP -or $DO_H1_MCP) {
         if ($HAS_CODEX)       { $mcpTargets += '--codex' }
         if ($HAS_HERMES)      { $mcpTargets += '--hermes' }
         if ($HAS_ANTIGRAVITY) { $mcpTargets += '--antigravity' }
+        if ($HAS_OMP)         { $mcpTargets += '--omp' }
     } else {
         if ($DO_AGENTS)      { $mcpTargets += '--opencode'; $mcpTargets += '--codex' }
         if ($DO_HERMES)      { $mcpTargets += '--hermes' }
         if ($DO_ANTIGRAVITY) { $mcpTargets += '--antigravity' }
+        if ($DO_OMP)         { $mcpTargets += '--omp' }
     }
     $mcpServers = @()
     if ($DO_MCP)    { $mcpServers += '--burp' }
     if ($DO_H1_MCP) { $mcpServers += '--hackerone' }
     if ($mcpTargets.Count -eq 0) {
-        Write-Host "  ! MCP wiring found no non-Claude harness (none detected, no -Agents/-Hermes/-AntiGravity). Skipping."
+        Write-Host "  ! MCP wiring found no non-Claude harness (none detected, no -Agents/-Hermes/-AntiGravity/-Omp). Skipping."
     } else {
         $py = Get-Python
         if ($py) {
@@ -463,10 +439,11 @@ Write-Host "Claude Code:        $(Join-Path $HOME '.claude\skills')  (+ commands
 if ($DO_AGENTS)      { Write-Host "Codex+OpenCode:     $(Join-Path $HOME '.agents\skills')" }
 if ($DO_HERMES)      { Write-Host "Hermes Agent:       $(Join-Path $HOME '.hermes\skills')" }
 if ($DO_ANTIGRAVITY) { Write-Host "Google AntiGravity: $(Join-Path $HOME '.gemini\config\skills')" }
+if ($DO_OMP)         { Write-Host "omp:                $(Join-Path $HOME '.omp\agent\skills')" }
 if ($BackupDest -and (Test-Path -LiteralPath $BackupDest)) { Write-Host "Backups:            $BackupDest  (outside loading paths)" }
 Write-Host ''
-if (-not $DETECT -and -not $DO_AGENTS -and -not $DO_HERMES -and -not $DO_ANTIGRAVITY) {
-    Write-Host "Other harnesses?  pwsh ./scripts/install.ps1 -All   (auto-detects Codex / OpenCode / Hermes / AntiGravity)"
+if (-not $DETECT -and -not $DO_AGENTS -and -not $DO_HERMES -and -not $DO_ANTIGRAVITY -and -not $DO_OMP) {
+    Write-Host "Other harnesses?  pwsh ./scripts/install.ps1 -All   (auto-detects Codex / OpenCode / Hermes / AntiGravity / omp)"
     Write-Host "See also: docs/multi-harness.md"
 }
 Write-Host ''

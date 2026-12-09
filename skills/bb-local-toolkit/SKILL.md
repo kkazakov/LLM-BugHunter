@@ -1,7 +1,6 @@
 ---
 name: bb-local-toolkit
 description: "Use the full bug bounty workflow when you also need the local path of a tool, wordlist, or clone (SecLists, jhaddix, ffuf, dalfox, ghauri, trufflehog). Covers recon, pre-hunt research, source code audit, web and API vulnerability testing (IDOR, SSRF, XSS, SQLi, OAuth), LLM security testing, bug chaining, finding validation, and reporting. For general workflow routing without local tooling, use bug-bounty. 中文触发词：漏洞赏金、安全测试、渗透测试、漏洞挖掘、信息收集、子域名枚举、XSS测试、SQL注入、SSRF、安全审计、漏洞报告"
-sources: community, operator_experience
 ---
 
 # Bug Bounty Master Workflow
@@ -1530,20 +1529,22 @@ When payout is being downgraded, use these counters:
 
 ---
 
-# INSTALLATION (Claude Code Skill)
+# INSTALLATION
 
 This skill ships inside the Claude-BugHunter bundle — install the bundle, don't
-fetch this file on its own:
+fetch this file on its own. `INSTALL.md` in the bundle root documents every
+harness; the short version:
 
 ```bash
-# Plugin (recommended)
-/plugin marketplace add elementalsouls/Claude-BugHunter
-/plugin install claude-bughunter@elementalsouls
-
-# or clone + run the installer
 git clone https://github.com/elementalsouls/Claude-BugHunter.git
-cd Claude-BugHunter && bash scripts/install.sh
+cd Claude-BugHunter
+bash scripts/install.sh --all          # or: pwsh ./scripts/install.ps1 -All
 ```
+
+`--all` detects the harnesses you have and copies `skills/` into each one's
+skills directory (Claude Code, `~/.agents/skills` for Codex/OpenCode/omp,
+`~/.hermes/skills`, `~/.gemini/config/skills`, `~/.omp/agent/skills`). On Claude
+Code you can instead add the repo as a plugin marketplace.
 
 Then this skill loads automatically when you ask about bug bounty, recon, or vulnerability hunting.
 
@@ -1556,3 +1557,7 @@ Then this skill loads automatically when you ask about bug bounty, recon, or vul
 - **`offensive-osint`** — When the operational arsenal (probes, regexes, wordlists) needs a tool to execute it. Workflow primitive: `offensive-osint` provides the regex / probe; this skill provides the local trufflehog / jhaddix / SecLists clone that runs it.
 - **`security-arsenal`** — When the payload library needs a tool to fire payloads at scale. Workflow primitive: `security-arsenal` is the payload syntax; this skill names the ffuf / dalfox / ghauri install that delivers them.
 - **`bb-methodology`** — When Phase 1 (Recon) or Phase 3 (Discovery) needs tooling routed. Workflow primitive: `bb-methodology`'s "Tool Routing by Phase" table is general; this skill resolves the abstract tool names to concrete local paths.
+
+## Provenance
+
+- sources: community, operator_experience

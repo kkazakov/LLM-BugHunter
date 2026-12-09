@@ -1,8 +1,6 @@
 ---
 name: hunt-dom
 description: "Hunt client-side DOM vulnerabilities — DOM Clobbering (overwrite JS globals via HTML injection), PostMessage hijacking (missing origin check), Service Worker abuse (intercept requests from same-origin script), CSS Injection/Exfiltration (attribute selectors → token char-by-char via OOB), client-side template injection, dangerouslySetInnerHTML. Grounded in named public research: Gareth Heyes / PortSwigger DOM-clobbering + DOM-Invader, Michał Bentkowski DOMPurify clobbering bypasses, jQuery htmlPrefilter XSS (CVE-2020-11022 / CVE-2020-11023), d0nut CSS-exfil research. Use when hunting DOM-XSS, client-side auth bypass, or token exfiltration without server-side interaction."
-sources: portswigger_research, hackerone_public, github_security_advisories
-report_count: 14
 ---
 
 # HUNT-DOM — DOM Clobbering / PostMessage / Service Worker / CSS Exfil
@@ -277,3 +275,8 @@ Match the repo standard: a technique that *fires in DevTools* is not a finding u
 - PostMessage data → DOM-XSS / token theft → ATO: **High–Critical**
 - DOM Clobbering → DOM-XSS reaching auth/session: **High**
 - CSS exfil of CSRF token (OOB-proven) → CSRF: **Medium** (raise if the chained CSRF is account-critical)
+
+## Provenance
+
+- sources: portswigger_research, hackerone_public, github_security_advisories
+- report_count: 14

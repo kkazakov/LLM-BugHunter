@@ -6,6 +6,49 @@ versioning is loosely [SemVer](https://semver.org/) at the bundle level.
 
 ## [Unreleased]
 
+### Changed
+- **Rebrand to LLM-BugHunter; the bundle is no longer Claude-first.** README, docs site
+  (`docs/_config.yml`, `docs/index.md`, `docs/_layouts/home.html`), `USAGE.md`,
+  `INSTALL.md`, `SECURITY.md`, `docs/cbh-cli.md`, `docs/credits.md`, and the SVG assets
+  (`banner-v2`, `architecture-overview`, `harness-routing`, `docs/assets/*`) now present
+  the bundle as harness-neutral Agent Skills. The Anthropic/Opus runtime notes moved out
+  of the README into `docs/multi-harness.md`. Prose that said "Claude" now says "your
+  agent"; harness names, `~/.claude` paths, `CLAUDE.md`, and `claude mcp add` stay
+  because they are functional.
+- **Package, plugin, and installer ids renamed** `claude-bughunter` → `llm-bughunter`
+  (`pyproject.toml`, `cbh`, `.claude-plugin/{plugin,marketplace}.json` incl. marketplace
+  owner, `install.sh`/`install.ps1` manifest + shell-rc marker, `scripts/test_uninstall_safety.sh`,
+  `publish.yml`'s `importlib.metadata` name, `.github/{CODEOWNERS,ISSUE_TEMPLATE,PULL_REQUEST_TEMPLATE}`).
+  Repo links now point at `kkazakov/LLM-BugHunter`. `pipx install claude-bughunter` is
+  replaced by `pipx install git+https://github.com/kkazakov/LLM-BugHunter` (or
+  `python3 scripts/cbh.py` from a clone) — the fork's PyPI name is not published yet.
+  `scripts/gen_star_history.py` now defaults to the fork; the committed
+  `assets/star-history-*.svg` charts are still upstream data, so the README's Star History
+  section was removed. Upstream attribution stays as one line in the License section.
+- **Skills are now harness-universal: frontmatter is exactly `name` + `description`.** `sources`,
+  `report_count`, `curation`, and `version` moved out of YAML into a trailing `## Provenance`
+  body section (`- key: value` bullets), and the `triggers:` arrays moved into a body
+  `## Trigger keywords` section. Strict Agent Skills loaders (Codex, omp's `agent-plugins`
+  provider) reject unknown frontmatter fields, so this removes the last per-harness rewrite:
+  `scripts/lint_skills.py` now errors on any key outside `{name, description}` (and parses
+  provenance only from the FINAL `## Provenance` section), `scripts/gen_skill_catalog.py` reads
+  `report_count` from there, and `tests/test_frontmatter_standard.py` gates the whole contract
+  (closed key set, strict-YAML-safe scalars, description ≤ 1024). The dead
+  `DESC_LIMIT_GRANDFATHERED` allowlist is gone — an over-length description is now an error
+  everywhere.
+- **Installer: `--omp` / `-Omp`.** Copies skills to `~/.omp/agent/skills/` (omp's native provider),
+  detects omp in `--all` / `-All`, records it for `--uninstall` / `-Uninstall`, and wires MCP into
+  `~/.omp/agent/mcp.json` (`scripts/setup_harness_mcp.py --omp`, explicit `stdio`/`http`
+  transports). `--normalize-frontmatter` / `-NormalizeFrontmatter` is kept as a documented no-op;
+  the truncation/stripping code it needed is removed.
+- **Skill bodies de-Claudified.** `hunt-dispatch` no longer requires Claude Code's `Skill` tool,
+  session memory, subagent delegation, or a `/hunt` hand-off; hardcoded `~/.claude/skills` paths,
+  Claude-only install blocks, and bare slash-command references now carry harness-neutral
+  equivalents (`cbh recon|triage|report|surface|diff|classify`, `<skills-dir>`, "on Claude Code"
+  conditionals). `engine/skill_map.py` also resolves `~/.omp/agent/skills` and `~/.agents/skills`
+  when `$CBH_SKILLS_DIR` is unset. The 16 `commands/*.md` stay Claude-Code-only; the mapping to
+  portable equivalents is documented in `docs/multi-harness.md`.
+
 ### Fixed
 - **`engine/memory.py`: take the vuln class from the last key field and sanitize the rollup
   host.** `_parse_key` split on the first `|`, so a `|` in the URL shifted the fields and a

@@ -1,8 +1,6 @@
 ---
 name: hunt-spa-api
 description: Discover a single-page-app's hidden backend API from its public JS bundle, then test that API for broken access control / missing authentication. One of the highest-yield web plays in modern recon — SPAs ship their entire backend route map to the browser, and the API behind them is frequently missing the auth middleware the login page implies. Built from an authorized engagement where this play found an unauthenticated financial API that an ASM scan reporting hundreds of "Criticals" completely missed. Use whenever a target serves a JS-heavy SPA (React/Vue/Angular/Next), an "app"/"console"/"dashboard"/"portal" subdomain, or any `*api*` host shows up in recon. Leaked build artifacts (source maps / .env / .git / asset-manifest) are owned by hunt-source-leak; API version-inventory and behavioral diffing by hunt-shadow-api; this skill owns mapping a live SPA's backend routes from its JS bundle and testing them for broken access control / missing auth.
-sources: authorized-engagement
-curation: uncited
 ---
 
 ## When to use this skill
@@ -121,3 +119,8 @@ The frontend login is theatre if the API doesn't independently validate the toke
 - **`hunt-nextjs`** — for Next.js targets, layer the middleware-bypass (`x-middleware-subrequest`) and `/_next/data` route tests on top of this.
 - **`redteam-mindset`** — the data-minimization boundary governs step 5: prove the missing check, don't exfiltrate the table.
 - **`recon-scope-triage`** — verify the API host actually belongs to the target before testing (don't pop a same-named third party's API).
+
+## Provenance
+
+- sources: authorized-engagement
+- curation: uncited

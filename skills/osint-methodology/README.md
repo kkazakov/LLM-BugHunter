@@ -48,11 +48,11 @@ Highlights:
 ## Loading
 
 ```bash
-# Local Claude Code install
-cp SKILL.md ~/.claude/skills/osint-methodology/SKILL.md
+# Local install into any harness's skills directory (<skills-dir>), e.g.
+# ~/.claude/skills, ~/.agents/skills, ~/.omp/agent/skills
+cp SKILL.md <skills-dir>/osint-methodology/SKILL.md
 
-# Or attach to a Claude.ai project / Claude API system prompt
-# (paste contents of SKILL.md as project knowledge)
+# Or paste the contents of SKILL.md as project knowledge in your own harness
 ```
 
 The full content lives in this `SKILL.md` (or in `docs/full-skills/osint-methodology.SKILL.full.md` if this file is the structured-outline variant — see repo root for sync instructions).

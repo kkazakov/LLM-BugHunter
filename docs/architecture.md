@@ -1,6 +1,6 @@
 # Architecture
 
-The Claude-BugHunter bundle maps to a 6-phase workflow that supports both bug hunting and external red-team engagements. Each phase has a focused set of skills; skills compose left-to-right as you move through the workflow, but you can jump in at any phase mid-engagement.
+The LLM-BugHunter bundle maps to a 6-phase workflow that supports both bug hunting and external red-team engagements. Each phase has a focused set of skills; skills compose left-to-right as you move through the workflow, but you can jump in at any phase mid-engagement.
 
 ## Primary view — phase-by-phase architecture
 
@@ -97,11 +97,11 @@ hunt-rag-vector                         hunt-clickjacking     (6)
 hunt-html-injection   (6)               hunt-fintech-graphql
 ```
 
-Plus alternates: `hunt-cache-poison`, `hunt-race-condition`, `hunt-subdomain`. Plus the meta-router `hunt-dispatch` (used internally by the `/hunt` slash command — not user-invoked).
+Plus alternates: `hunt-cache-poison`, `hunt-race-condition`, `hunt-subdomain`. Plus the meta-router `hunt-dispatch` (used internally by the `/hunt` slash command on Claude Code — not user-invoked).
 
 **Total disclosed reports curated**: 681 — 633 now individually cited & auditable across 48 pattern-library files (plus enterprise CVE catalogues that aren't measured in H1-report counts)
 
-**How auto-triggering works**: just describe what you're testing — e.g., *"I see a `?url=` parameter on this endpoint"* — and Claude loads only `hunt-ssrf`. You don't invoke them by name.
+**How auto-triggering works**: just describe what you're testing — e.g., *"I see a `?url=` parameter on this endpoint"* — and the agent loads only `hunt-ssrf`. You don't invoke them by name. This is a property of the `description` field, so it behaves the same on every harness that loads Agent Skills.
 
 ### Enterprise platform attack (Phase 3 expansion — 8 skills)
 
@@ -133,7 +133,7 @@ External red-team engagements against enterprise estates need attack chains for 
 |---|---|---|
 | `triage-validation` | vendored | 7-Question Gate, 4 pre-submission gates, never-submit list |
 
-Slash commands: `/triage`, `/validate`
+Slash commands (Claude Code only): `/triage`, `/validate` — portable equivalents: `cbh triage <finding.md>` or applying the gate below by hand.
 
 The 7-Question Gate:
 
@@ -174,7 +174,7 @@ Covered protocols:
 | **`bugcrowd-reporting`** | original | Bugcrowd VRT search, severity-request paragraph, OOS rebuttals |
 | **`redteam-report-template`** | original | Client-facing red-team deliverable — Subject / Observations / Description / Impact / Recommendation / PoC. MD + DOCX packaging with embedded screenshots. |
 
-Slash command: `/report`
+Slash command (Claude Code only): `/report` — portable equivalent: `cbh report <finding.md>`.
 
 ---
 
@@ -184,7 +184,7 @@ Tools the skills call into during the workflow.
 
 | Tool | Purpose |
 |---|---|
-| **Burp MCP** | Claude reads/replays HTTP traffic directly from Burp's proxy history. Eliminates manual paste-curl-into-chat. |
+| **Burp MCP** | The agent reads/replays HTTP traffic directly from Burp's proxy history. Eliminates manual paste-curl-into-chat. Wired into Claude Code, OpenCode, Codex, Hermes, AntiGravity, and omp (`~/.omp/agent/mcp.json`). |
 | **`hunt` shell command** | Engagement-folder scaffold (`~/Targets/<name>/CLAUDE.md` + scope.md + findings/ + evidence/ + submissions.txt + notes.md + .gitignore). |
 | **HackerOne API** | Used externally with `public-skills-builder` to refresh `hunt-*` skill content from newly disclosed reports. |
 
@@ -196,7 +196,8 @@ Tools the skills call into during the workflow.
 1. SCOPE
    $ hunt acme-bb              → scaffolds ~/Targets/acme-bb/
    $ cd ~/Targets/acme-bb
-   $ claude                    → opens Claude Code in this folder
+   $ claude                    → opens your agent in this folder (Claude Code shown;
+                                 on another harness start it the same way)
    "Help me parse the program page into scope.md"
    → triggers bb-methodology, populates scope.md
 
@@ -231,11 +232,11 @@ Tools the skills call into during the workflow.
 
 ## Skill-loading mechanics
 
-**Auto-trigger**: Skills load when their description matches your prompt. The skill matcher uses the `description` field in the YAML frontmatter.
+**Auto-trigger**: Skills load when their description matches your prompt. The skill matcher uses the `description` field in the YAML frontmatter — which is why frontmatter stays exactly `name` + `description` (provenance lives in a trailing `## Provenance` body section) so every harness loads the same file unchanged.
 
 **Progressive disclosure**: Large skills (e.g., `offensive-osint`) keep SKILL.md lean and put detailed reference content in subfolders that load only when needed.
 
-**Slash commands**: Some skills have explicit slash-command invocations (`/triage`, `/validate`, `/report`, `/recon`, `/hunt`, `/scope`, etc.) that force-load the relevant skill.
+**Slash commands**: The 16 `commands/*.md` are Claude-Code-only — they force-load the relevant skill there. On other harnesses, either ask in plain English (the same skills auto-trigger) or use the deterministic `cbh` CLI for the commands that have one: `cbh scope`, `cbh recon`, `cbh surface`, `cbh diff`, `cbh triage`, `cbh report`, `cbh classify`. See the mapping table in [multi-harness.md](multi-harness.md).
 
 ---
 
@@ -250,7 +251,7 @@ Tools the skills call into during the workflow.
 
 ## Further reading
 
-- [USAGE.md](https://github.com/elementalsouls/Claude-BugHunter/blob/main/USAGE.md) — full usage walkthrough with worked example
-- [INSTALL.md](https://github.com/elementalsouls/Claude-BugHunter/blob/main/INSTALL.md) — step-by-step setup
+- [USAGE.md](https://github.com/kkazakov/LLM-BugHunter/blob/main/USAGE.md) — full usage walkthrough with worked example
+- [INSTALL.md](https://github.com/kkazakov/LLM-BugHunter/blob/main/INSTALL.md) — step-by-step setup
 - [docs/credits.md](credits.md) — full attribution to upstream sources
 - [shuvonsec/claude-bug-bounty](https://github.com/shuvonsec/claude-bug-bounty) — vendored foundation

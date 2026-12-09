@@ -8,7 +8,8 @@ victim.
 
 ## The `report_count` convention
 
-A skill's `report_count:` frontmatter = **the number of distinct disclosed-report
+A skill's `report_count` (declared in its trailing `## Provenance` section, not in
+frontmatter) = **the number of distinct disclosed-report
 URLs cited in its pattern library** (`grep -oE 'reports/[0-9]+'` → unique). It is
 grep-auditable: the number always equals what you can count in the file. Nothing
 is asserted that a reader can't click.
@@ -33,11 +34,14 @@ harvesting produces a report titled as that class, so a `report_count` there
 would assert a corpus that cannot exist, and `0` would read as "this technique
 does not exist".
 
-Those skills declare `curation: uncited` instead of `report_count`:
+Those skills declare `curation: uncited` instead of `report_count`, in the same
+`## Provenance` section:
 
-```yaml
-sources: github, authorized-engagement
-curation: uncited
+```markdown
+## Provenance
+
+- sources: github, authorized-engagement
+- curation: uncited
 ```
 
 The state means the count is intentionally absent. `scripts/lint_skills.py`
@@ -50,10 +54,10 @@ rejects any other `curation` value and rejects a skill that declares both
 
 Deep API bugs (mass-assignment, BOLA/BFLA, shadow/zombie APIs, GraphQL depth) are
 rarely disclosed publicly, so H1 reports under-cover them. Those skills are
-grounded on a **second tier** cited under `sources:` in the SKILL.md
-(PortSwigger / Assetnote research, named CVEs) rather than `report_count`. The two
-tiers are labeled distinctly and never conflated: `report_count` = disclosed
-reports only; `sources:` = research / CVE grounding.
+grounded on a **second tier** cited under `sources` in the SKILL.md's
+`## Provenance` section (PortSwigger / Assetnote research, named CVEs) rather than
+`report_count`. The two tiers are labeled distinctly and never conflated:
+`report_count` = disclosed reports only; `sources` = research / CVE grounding.
 
 ## The credibility gate
 

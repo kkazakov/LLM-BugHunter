@@ -1,8 +1,6 @@
 ---
 name: hunt-springboot
 description: Hunt Spring Boot specific vulnerabilities — Actuator endpoints (heapdump, env, loggers, mappings, shutdown), Spring Expression Language (SpEL) injection → RCE, H2 console RCE, Jolokia JMX exposure, Spring4Shell (CVE-2022-22965), Spring Cloud Function SPEL (CVE-2022-22963), heap dump credential extraction. Use when target runs Spring Boot — detected via X-Application-Context header, /actuator, Whitelabel Error Page, or Java stack traces.
-sources: hackerone_public, cve_database, spring_security_advisories
-report_count: 9
 ---
 
 # HUNT-SPRINGBOOT — Spring Boot Specific Vulnerabilities
@@ -246,3 +244,8 @@ curl -s "https://$TARGET/jolokia/exec/com.sun.management:type=DiagnosticCommand/
 - H2 console RCE: Critical
 - Actuator env (passwords exposed): High
 - Mappings disclosure only: Low-Medium
+
+## Provenance
+
+- sources: hackerone_public, cve_database, spring_security_advisories
+- report_count: 9

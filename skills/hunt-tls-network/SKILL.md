@@ -1,8 +1,6 @@
 ---
 name: hunt-tls-network
 description: "Hunt TLS/SSL and DNS misconfigurations — missing HSTS (downgrade attack), weak cipher suites, expired/invalid certificates, mTLS bypass, missing SPF/DKIM/DMARC (email spoofing), DNS Zone Transfer (AXFR), dangling CNAME subdomain takeover, CAA records. Most of these are Info/Low on their own — this skill is opinionated about which findings actually pay (spoofable DMARC with delivered-to-inbox proof, AXFR returning internal hosts, dangling-CNAME takeover) versus which get rejected as best-practice noise (missing CAA, missing HSTS with no MitM position). Use during recon to find infrastructure weaknesses, and to TRIAGE them honestly before reporting."
-report_count: 6
-sources: portswigger_research, ssl_labs_research, hstspreload_org
 ---
 
 # HUNT-TLS-NETWORK — TLS/SSL & DNS Security
@@ -353,3 +351,8 @@ Each finding ships only with the proof listed — never the `dig`/header output 
 - Missing security headers / missing CAA only: Info (usually do not file)
 
 **Pre-submission scope gate:** before filing ANY item here, confirm the program does not list it as out of scope (email-auth, missing-headers, weak-TLS-without-exploit, and CAA are commonly OOS). Quote the in-scope line in your report.
+
+## Provenance
+
+- sources: portswigger_research, ssl_labs_research, hstspreload_org
+- report_count: 6

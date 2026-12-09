@@ -1,8 +1,6 @@
 ---
 name: hunt-session
 description: "Hunt Session Management vulnerabilities — session fixation (no regeneration on login), insufficient invalidation on logout / password-change / email-change, predictable or low-entropy session IDs, JWT-as-session with no exp/revocation, refresh-token rotation/reuse-detection gaps, OAuth/SSO session linkage, device-bound-session (DBSC) downgrade, and cookie attribute issues (Secure/HttpOnly/SameSite/__Host-). Validate with TWO real sessions (attacker A + victim B), body-diff every 200, and OOB confirmation for theft chains. Medium to Critical (fixation→admin hijack, no-invalidation→persistent ATO)."
-sources: hackerone_public, portswigger_research, owasp_wstg
-report_count: 2
 ---
 
 ## Autonomous Testing Priority
@@ -296,3 +294,8 @@ Before claiming ANY session finding:
 - Predictable/duplicate session ID: **High**
 - No invalidation on logout: **Medium → High** (depends on theft vector)
 - Missing `HttpOnly`/`SameSite` standalone: **Low/Informational** until chained
+
+## Provenance
+
+- sources: hackerone_public, portswigger_research, owasp_wstg
+- report_count: 2

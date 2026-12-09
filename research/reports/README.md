@@ -38,8 +38,9 @@ python3 research/reports/draft_patterns.py --skill hunt-ato
 
 # 4. CURATE (you): edit drafts/hunt-ato.md — fill the TODOs, confirm technique at the
 #    source, keep targets generic. Move approved entries into
-#    docs/disclosed-reports/hunt-ato.md, update skills/hunt-ato/SKILL.md, and bump
-#    report_count by the number actually added. New-technique candidates -> new skill.
+#    docs/disclosed-reports/hunt-ato.md, update skills/hunt-ato/SKILL.md, and bump the
+#    `report_count` bullet in its trailing `## Provenance` section by the number
+#    actually added. New-technique candidates -> new skill.
 
 # 5. guard + regenerate before committing
 python3 scripts/scan_identifiers.py        # no real client/target identifiers
@@ -65,6 +66,6 @@ python3 scripts/gen_skill_catalog.py ; python3 scripts/gen_skill_index.py
 ## Honest ceiling
 
 This accelerates *discovery and drafting*; it does not replace judgment. Pattern
-quality, target genericization, `report_count`, and the "681" headline stay human-set.
+quality, target genericization, the `## Provenance` counts, and the "681" headline stay human-set.
 Most marginal reports repeat known patterns — the win is filling under-grounded skills
 and surfacing genuinely new techniques, which the gap report ranks for you.

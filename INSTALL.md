@@ -1,10 +1,10 @@
 # Installation Guide
 
-Step-by-step setup for the Claude-BugHunter skill bundle.
+Step-by-step setup for the LLM-BugHunter skill bundle.
 
 ## Prerequisites
 
-- **Claude Code** — install from https://claude.ai/download
+- **An agent harness that loads Agent Skills** — Claude Code (https://claude.ai/download), or any of OpenCode, Codex CLI, Hermes Agent, Google AntiGravity, omp. The skills are the portable part; the slash commands and `/hunt` engine are Claude-Code-only.
 - **macOS, Linux, or Windows** — macOS/Linux use the bash installers; Windows uses the native PowerShell installers
 - **Python 3.9+** — for the `cbh` CLI runner
 
@@ -21,7 +21,7 @@ Step-by-step setup for the Claude-BugHunter skill bundle.
 |---|---|---|
 | **Curl-only** | Just Python 3.9+ | Quick hunts, scripted automation, no GUI |
 | **Burp proxy** (`cbh --burp`) | Add Burp Suite Pro/Community | All `cbh` traffic logged in Burp; one click to Repeater |
-| **Burp MCP** (conversational) | Burp Pro + MCP extension + Claude Code MCP setup | Maximum LLM-driven workflow inside Claude Code |
+| **Burp MCP** (conversational) | Burp Pro + MCP extension + MCP wiring in your harness | Maximum LLM-driven workflow inside your agent |
 
 All three modes are first-class supported. The skills + CLI work identically across them — you pick based on what you have installed and how you like to work.
 
@@ -36,8 +36,8 @@ New-Item -ItemType Directory -Force -Path "$HOME\security-research"
 cd "$HOME\security-research"
 
 # both
-git clone https://github.com/elementalsouls/Claude-BugHunter.git
-cd Claude-BugHunter
+git clone https://github.com/kkazakov/LLM-BugHunter.git
+cd LLM-BugHunter
 ```
 
 ## Step 2 — Run the installer
@@ -67,29 +67,33 @@ This copies:
 
 Existing skills with the same name are backed up to `~/.claude/install-backups/<timestamp>/` — **outside** the skills/commands directories, so backups never load as duplicate skills. Re-runs are non-destructive.
 
-### Run on other harnesses (OpenCode · Codex · Hermes · Google AntiGravity)
+### Run on other harnesses (OpenCode · Codex · Hermes · Google AntiGravity · omp)
 
-The skills are plain Agent Skills, so they also run outside Claude Code:
+The skills are plain Agent Skills with standard frontmatter (`name` + `description` only), so they load unchanged outside Claude Code:
 
 ```bash
 # macOS / Linux
-./scripts/install.sh --all          # also installs to ~/.agents/skills (Codex/OpenCode), ~/.hermes/skills (Hermes), and ~/.gemini/config/skills (AntiGravity)
-./scripts/install.sh --agents       # just Codex + OpenCode
+./scripts/install.sh --all          # also installs to ~/.agents/skills (Codex/OpenCode/omp), ~/.hermes/skills (Hermes), ~/.gemini/config/skills (AntiGravity), ~/.omp/agent/skills (omp)
+./scripts/install.sh --agents       # just ~/.agents/skills (Codex + OpenCode + omp)
 ./scripts/install.sh --hermes       # just Hermes
 ./scripts/install.sh --antigravity  # just Google AntiGravity
+./scripts/install.sh --omp          # just omp native (~/.omp/agent/skills)
 ./scripts/install.sh --agents --burp-mcp   # also wire your Burp MCP into those harnesses
 ```
 
 ```powershell
 # Windows (PowerShell)
-pwsh ./scripts/install.ps1 -All          # Codex + OpenCode + Hermes + Google AntiGravity
-pwsh ./scripts/install.ps1 -Agents       # just Codex + OpenCode
+pwsh ./scripts/install.ps1 -All          # Codex + OpenCode + Hermes + Google AntiGravity + omp
+pwsh ./scripts/install.ps1 -Agents       # just ~/.agents/skills
 pwsh ./scripts/install.ps1 -Hermes       # just Hermes
 pwsh ./scripts/install.ps1 -AntiGravity  # just Google AntiGravity
+pwsh ./scripts/install.ps1 -Omp          # just omp native (~\.omp\agent\skills)
 pwsh ./scripts/install.ps1 -Agents -BurpMcp   # also wire your Burp MCP into those harnesses
 ```
 
-Slash commands, the plugin marketplace, and the `/hunt` engine are Claude-Code-only; other harnesses get the skill knowledge + Burp MCP. Full details and per-harness MCP snippets: [`docs/multi-harness.md`](docs/multi-harness.md).
+**omp:** `~/.agents/skills/` already works (omp's `agents` provider), so `--agents` is enough for most people. `--omp` (`-Omp`) adds the native `~/.omp/agent/skills/` copy; identical copies in both directories are deduplicated by omp. `--omp --burp-mcp` / `--omp --hackerone-mcp` write `~/.omp/agent/mcp.json` (standard `mcpServers` JSON with explicit `stdio`/`http` transports).
+
+Slash commands, the plugin marketplace, and the `/hunt` engine are Claude-Code-only; other harnesses get the skill knowledge + MCP servers, and the deterministic `cbh` CLI + `engine/` modules as the portable execution layer. Full details, the slash-command → `cbh` mapping, and per-harness MCP snippets: [`docs/multi-harness.md`](docs/multi-harness.md).
 
 ## Step 3 — (Optional) Set up Burp MCP
 
@@ -112,7 +116,7 @@ claude mcp add burp -s user -- java -jar ~/.BurpSuite/mcp-proxy/mcp-proxy-all.ja
 claude mcp add burp -s user -- java -jar "$HOME\.BurpSuite\mcp-proxy\mcp-proxy-all.jar"
 ```
 
-Verify in a fresh `claude` session:
+Verify in a fresh agent session (`claude` shown):
 
 ```
 /mcp
@@ -182,7 +186,7 @@ Other H1 programs with high disclosed-report counts: `gitlab`, `hackerone`, `mai
 
 ## Step 6 — Smoke-test
 
-Open a fresh `claude` session in any folder:
+Open a fresh agent session in any folder (the examples below use Claude Code; on another harness start the harness instead and use the plain-English prompts):
 
 ```bash
 claude
@@ -194,7 +198,7 @@ Try a hunt-class trigger test:
 I have a reflected user input that's rendered into the page HTML — testing for XSS. What payloads should I try?
 ```
 
-Expected: Claude triggers `hunt-xss` and walks you through detection patterns + payloads.
+Expected: the agent loads `hunt-xss` and walks you through detection patterns + payloads. On omp, `omp read skill://hunt-xss` resolves the skill directly.
 
 Try the validation flow:
 
@@ -202,7 +206,7 @@ Try the validation flow:
 /triage
 ```
 
-Then describe a hypothetical finding. Expected: Claude runs the 7-Question Gate.
+Then describe a hypothetical finding. Expected: the agent runs the 7-Question Gate. Portable equivalent from a terminal: `cbh triage <finding.md>`.
 
 Try the engagement scaffold:
 
@@ -243,7 +247,7 @@ Then go find a real program and put it to work. See [USAGE.md](USAGE.md) for the
 ## Uninstall
 
 The installer writes a manifest of exactly what it placed (under
-`~/.claude/.skill-manifests/claude-bughunter.txt`). Remove that footprint — and
+`~/.claude/.skill-manifests/llm-bughunter.txt`). Remove that footprint — and
 **only** that footprint — with:
 
 ```bash
@@ -255,14 +259,15 @@ pwsh ./scripts/install.ps1 -Uninstall
 ```
 
 This removes the bundle's skills, slash commands, the `hunt.sh`/`hunt.ps1` script, and its
-shell-rc source line. Extra harness copies are removed only when the installer
-recorded that it installed to the harness. If you installed extra harness copies
+shell-rc source line. Extra harness copies — `~/.agents/skills`, `~/.hermes/skills`,
+`~/.gemini/config/skills`, and `~/.omp/agent/skills` — are removed only when the installer
+recorded that it installed to that harness; skills the bundle does not own are left alone. If you installed extra harness copies
 with an older installer, remove those copies manually. Skills you also installed from the **sister bundle**
 [Claude-OSINT](https://github.com/elementalsouls/Claude-OSINT) — `offensive-osint`
 and `osint-methodology` — are **kept** if Claude-OSINT's manifest still claims them,
 so uninstalling one bundle never breaks the other. (Install backups under
 `~/.claude/install-backups/` are left in place; delete them manually if you want.)
 
-If you installed via the **plugin** instead of the script: `/plugin uninstall claude-bughunter@elementalsouls`.
+If you installed via the **plugin** instead of the script: `/plugin uninstall llm-bughunter@kkazakov`.
 
 Burp MCP, if you wired it, is removed separately: `claude mcp remove burp`.

@@ -7,7 +7,7 @@ T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
 export HOME="$T"
 mkdir -p "$T/.claude/.skill-manifests" "$T/.claude/skills/good"
 printf 'secret\n' > "$T/precious"          # lives OUTSIDE ~/.claude
-printf '../../precious\nskills/good\n' > "$T/.claude/.skill-manifests/claude-bughunter.txt"
+printf '../../precious\nskills/good\n' > "$T/.claude/.skill-manifests/llm-bughunter.txt"
 
 out="$(bash "$REPO/scripts/install.sh" --uninstall 2>&1)"
 fail=0

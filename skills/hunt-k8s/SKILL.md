@@ -1,8 +1,6 @@
 ---
 name: hunt-k8s
 description: "Hunt Kubernetes & Docker — API anonymous access, kubelet 10250 exec (SPDY/WebSocket, NOT plain POST) and the simpler /run primitive, etcd 2379 unauth, dashboard skip-login, RBAC misconfig, secret/SA-token abuse, docker.sock host escape, runc/container-escape (Leaky Vessels CVE-2024-21626), API-server-mediated nodes/proxy RCE, EphemeralContainers node-shell, bound/projected SA-token audience+expiry abuse, admission-controller bypass, Helm/Tiller remnants. Use when target runs containerized infra, exposes K8s ports (6443/10250/10255/2379/8443), or cloud metadata reveals K8s service accounts."
-sources: hackerone_public, cve_database, kubernetes_security_research, portswigger_research
-report_count: 18
 ---
 
 # HUNT-K8S — Kubernetes & Docker Security
@@ -291,3 +289,8 @@ curl -sk "$SRV/apis/admissionregistration.k8s.io/v1/validatingwebhookconfigurati
 - API anon→secret read, kubelet/nodes-proxy RCE, etcd dump, docker.sock/runc escape, CVE-2018-1002105: **Critical**
 - Dashboard token-less data access, exposed Tiller: **High**
 - Read-only kubelet 10255, anon `/version`/`/pods` info disclosure: **Medium**
+
+## Provenance
+
+- sources: hackerone_public, cve_database, kubernetes_security_research, portswigger_research
+- report_count: 18

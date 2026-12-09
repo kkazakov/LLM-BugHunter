@@ -1,6 +1,6 @@
-# Claude-BugHunter — Usage Guide
+# LLM-BugHunter — Usage Guide
 
-A practical guide to using the 85-skill Claude-BugHunter bundle for bug hunting (bounty programs, authorized pentesting, CTFs, vuln research) **and external red-team engagements** against enterprise targets. This document covers what's in the bundle, how it composes, and how to use it on a real engagement from intake through paid bounty (or final client deliverable).
+A practical guide to using the 85-skill LLM-BugHunter bundle for bug hunting (bounty programs, authorized pentesting, CTFs, vuln research) **and external red-team engagements** against enterprise targets. This document covers what's in the bundle, how it composes, and how to use it on a real engagement from intake through paid bounty (or final client deliverable).
 
 > Built and validated through authorized red-team and bug-bounty engagements — exposed four bug-bounty capability gaps and five additional gaps around platform attack chains, mid-engagement IR detection, and client-facing reporting. The final stack documented here addresses both modes.
 
@@ -8,21 +8,21 @@ A practical guide to using the 85-skill Claude-BugHunter bundle for bug hunting 
 
 ## 0. Brand new? Start here
 
-This section is for people who have **never used the bundle before, never used Claude Code, or never done bug hunting**. If you're already comfortable with any of those, skim to Section 1.
+This section is for people who have **never used the bundle before, never used an agent harness, or never done bug hunting**. If you're already comfortable with any of those, skim to Section 1.
 
 ### What is this bundle, in plain English?
 
-It's a collection of 85 markdown files (called **skills**) that turn Claude Code into a methodical bug-hunting assistant.
+It's a collection of 85 markdown files (called **skills**) that turn your agent into a methodical bug-hunting assistant. The examples below use Claude Code (`claude`); on any other harness start your agent the same way and use the plain-English prompts.
 
-Without the bundle, asking Claude *"is this XSS?"* gets you a generic answer. With the bundle installed, the same question loads the `hunt-xss` skill — which contains specific detection patterns from 681+ disclosed reports, the exact payloads that have worked, and a validation gate that prevents you from filing a false-positive bug report.
+Without the bundle, asking an agent *"is this XSS?"* gets you a generic answer. With the bundle installed, the same question loads the `hunt-xss` skill — which contains specific detection patterns from 681+ disclosed reports, the exact payloads that have worked, and a validation gate that prevents you from filing a false-positive bug report.
 
-You don't "learn" the bundle. You install it once, then describe what you're testing in plain English, and the relevant skill auto-loads. You read it together with Claude and follow the steps.
+You don't "learn" the bundle. You install it once, then describe what you're testing in plain English, and the relevant skill auto-loads. You read it together with your agent and follow the steps.
 
 ### What you DO need before starting
 
 1. **A laptop running macOS, Linux, or Windows** — macOS/Linux use bash, Windows uses native PowerShell.
-2. **Claude Code installed** (from https://claude.ai/download) — this is the CLI app, not Claude.ai in your browser.
-3. **A Claude paid plan** (Pro/Team/Max) or an Anthropic API key with credit. Free Claude.ai doesn't include Claude Code.
+2. **An agent harness that loads Agent Skills** — Claude Code (https://claude.ai/download), or OpenCode, Codex CLI, Hermes Agent, Google AntiGravity, or omp. The slash commands and the `/hunt` scaffold are Claude-Code-only; everything else works everywhere.
+3. **Access to a model** on that harness. If you use Claude Code, that means a paid Claude plan (Pro/Team/Max) or an Anthropic API key with credit — free Claude.ai does not include Claude Code.
 4. **The terminal app open** and the willingness to copy-paste 3 commands.
 5. **A target you're authorized to test** — meaning either: (a) you own it, (b) it's on a bug bounty program's in-scope list, (c) you have a signed pentest engagement letter, or (d) it's a deliberately-vulnerable practice site (OWASP Juice Shop, Vulnweb, HackTheBox, etc.).
 
@@ -42,10 +42,10 @@ Open your terminal. Copy-paste the block for your platform:
 # macOS / Linux
 # 1. Get the bundle
 mkdir -p ~/security-research && cd ~/security-research
-git clone https://github.com/elementalsouls/Claude-BugHunter.git
-cd Claude-BugHunter
+git clone https://github.com/kkazakov/LLM-BugHunter.git
+cd LLM-BugHunter
 
-# 2. Install (copies 85 skills + 16 commands into Claude Code)
+# 2. Install (copies 85 skills + 16 commands into Claude Code; add --all / -All for other harnesses)
 bash scripts/install.sh
 
 # 3. Reload your shell so the 'hunt' command becomes available
@@ -60,8 +60,8 @@ hunt
 # 1. Get the bundle
 New-Item -ItemType Directory -Force -Path "$HOME\security-research"
 cd "$HOME\security-research"
-git clone https://github.com/elementalsouls/Claude-BugHunter.git
-cd Claude-BugHunter
+git clone https://github.com/kkazakov/LLM-BugHunter.git
+cd LLM-BugHunter
 
 # 2. Install (copies 85 skills + 16 commands into Claude Code)
 pwsh ./scripts/install.ps1
@@ -101,23 +101,23 @@ Three good first targets:
 hunt juiceshop-practice
 cd ~/Targets/juiceshop-practice
 
-# Open Claude Code in this folder
+# Open your agent in this folder (Claude Code shown)
 claude
 ```
 
-Claude Code opens. You'll see a prompt waiting for you to type. Copy-paste this:
+The agent opens. You'll see a prompt waiting for you to type. Copy-paste this:
 
 > *I'm practicing on OWASP Juice Shop running at https://juice-shop.herokuapp.com. This is a deliberately vulnerable training app, no authorization concerns. Walk me through finding my first bug — start with how to do recon on this target.*
 
 **What happens next:**
-- Claude reads your `CLAUDE.md` (the engagement context file `hunt` created)
-- Claude triggers `bb-methodology` (the 6-phase workflow) and walks you through Phase 1 (Scope)
-- Claude asks: *"Is this practice / training mode? (No real submissions, just learning.)"* — say **yes**
-- Claude triggers `web2-recon` or `offensive-osint` and gives you concrete commands to run
+- the agent reads your `CLAUDE.md` (the engagement context file `hunt` created)
+- it loads `bb-methodology` (the 6-phase workflow) and walks you through Phase 1 (Scope)
+- it asks: *"Is this practice / training mode? (No real submissions, just learning.)"* — say **yes**
+- it loads `web2-recon` or `offensive-osint` and gives you concrete commands to run
 
-**You follow along.** Each time Claude gives you a command, paste it in another terminal tab and run it. Tell Claude what came back. Claude will spot vulnerable patterns and trigger the matching `hunt-*` skill.
+**You follow along.** Each time the agent gives you a command, paste it in another terminal tab and run it. Tell it what came back. It will spot vulnerable patterns and load the matching `hunt-*` skill.
 
-For example, when you find Juice Shop's `/api/users` endpoint with an `id` parameter, Claude loads `hunt-idor` and walks you through testing for Insecure Direct Object Reference.
+For example, when you find Juice Shop's `/api/users` endpoint with an `id` parameter, the agent loads `hunt-idor` and walks you through testing for Insecure Direct Object Reference.
 
 ### Common beginner mistakes (and how the bundle prevents them)
 
@@ -129,7 +129,7 @@ For example, when you find Juice Shop's `/api/users` endpoint with an `id` param
 
 ### Where to ask for help
 
-- The bundle author: [GitHub Issues](https://github.com/elementalsouls/Claude-BugHunter/issues)
+- The bundle author: [GitHub Issues](https://github.com/kkazakov/LLM-BugHunter/issues)
 - HackerOne's bug-bounty Hacker Slack
 - Bugcrowd's Discord
 - Reddit r/bugbounty (read first, search second, ask last)
@@ -140,7 +140,7 @@ Once you've practiced on Juice Shop and run through the full workflow (recon →
 
 1. Sign up for HackerOne (`hackerone.com`) and/or Bugcrowd (`bugcrowd.com`)
 2. Browse public programs — filter by **"VDP"** (vulnerability disclosure program, no payout but lower stress) first
-3. Read the program's scope page carefully — paste it into Claude and ask it to parse with `bb-methodology`
+3. Read the program's scope page carefully — paste it into your agent and ask it to parse with `bb-methodology`
 4. Run `hunt <program-slug>` and start the same workflow you practiced
 
 The skills behave the same on real and practice targets. The only difference is the report you produce at the end goes to a real program, not the trash.
@@ -223,7 +223,7 @@ Each focuses on one vulnerability class with detection patterns, payloads, bypas
 
 Plus `hunt-dispatch` — the meta-router that the `/hunt` slash command uses to pick Red Team vs WAPT mode and load the right skill set.
 
-**How auto-triggering works**: just describe what you're testing — e.g., *"I see a `?url=` parameter on this endpoint"* — and Claude loads only `hunt-ssrf`. You don't invoke them by name. The skill matcher looks at your prose and triggers based on the description field.
+**How auto-triggering works**: just describe what you're testing — e.g., *"I see a `?url=` parameter on this endpoint"* — and the agent loads only `hunt-ssrf`. You don't invoke them by name. The skill matcher looks at your prose and triggers based on the description field.
 
 ### Enterprise platform attack — 7 skills (red-team layer)
 
@@ -280,7 +280,7 @@ Required for external red-team work where targets are full enterprise estates ra
 
 | Tool | Purpose | Setup |
 |---|---|---|
-| **Burp MCP** | Claude reads/replays HTTP traffic directly from Burp's proxy history — eliminates manual paste-curl-into-chat | Burp Suite + MCP Server extension (port 9876) → `claude mcp add burp -s user -- java -jar ~/.BurpSuite/mcp-proxy/mcp-proxy-all.jar` |
+| **Burp MCP** | The agent reads/replays HTTP traffic directly from Burp's proxy history — eliminates manual paste-curl-into-chat | Burp Suite + MCP Server extension (port 9876) → `claude mcp add burp -s user -- java -jar ~/.BurpSuite/mcp-proxy/mcp-proxy-all.jar` |
 | **`hunt <target>` command** | Scaffolds `~/Targets/<name>/` with CLAUDE.md, scope.md, findings/, evidence/, submissions.txt | macOS/Linux: `source ~/.claude/scripts/hunt.sh` in `.zshrc` · Windows: `. "$HOME\.claude\scripts\hunt.ps1"` in `$PROFILE` |
 | **Anthropic API (separate from Claude Max)** | Powers `public-skills-builder` for periodic skill regeneration | `console.anthropic.com/billing` → API key → `export ANTHROPIC_API_KEY=...` |
 | **HackerOne API** | Pulls disclosed reports for the skill builder | `hackerone.com/settings/api_token` → `H1_API_KEY=username:token` in `.env` |
@@ -320,7 +320,7 @@ hunt acme-bb
 cd ~/Targets/acme-bb
 ```
 
-This creates `CLAUDE.md`, `scope.md`, `findings/`, `evidence/`, `submissions.txt`, `notes.md`, `.gitignore`. Open Claude Code from this directory:
+This creates `CLAUDE.md`, `scope.md`, `findings/`, `evidence/`, `submissions.txt`, `notes.md`, `.gitignore`. Open your agent from this directory:
 
 ```bash
 claude
@@ -328,22 +328,22 @@ claude
 
 ### Step 2 — Read program rules and fill scope.md
 
-Tell Claude:
+Tell your agent:
 > *"Here's the program page text: [paste]. Help me parse the scope and OOS into scope.md."*
 
-Claude triggers `bb-methodology` and walks through the program rules, populating in-scope assets, OOS, focus areas, bounty bands, and engagement rules.
+Your agent loads `bb-methodology` and walks through the program rules, populating in-scope assets, OOS, focus areas, bounty bands, and engagement rules.
 
 ### Step 3 — Recon
 
 > *"Run a recon pass on `*.acme.com`. I want subdomains, exposed APIs, S3 buckets, and any leaked secrets in JS bundles."*
 
-Claude triggers `offensive-osint` and `web2-recon`. If Burp MCP is connected, Claude can replay requests from your browser session directly.
+Your agent loads `offensive-osint` and `web2-recon`. If Burp MCP is connected, it can replay requests from your browser session directly.
 
 ### Step 4 — Hunt a specific class
 
 > *"I see `/api/users/{id}/orders` in the JS bundle. Going to test for IDOR with two test accounts."*
 
-Claude triggers `hunt-idor`. It walks through detection patterns, suggests payloads (HTTP method swap, array wrap, GraphQL node() resolver), and reminds you to verify with two accounts.
+Your agent loads `hunt-idor`. It walks through detection patterns, suggests payloads (HTTP method swap, array wrap, GraphQL node() resolver), and reminds you to verify with two accounts.
 
 ### Step 5 — Validate before drafting
 
@@ -353,7 +353,7 @@ You think you have a finding. Before writing anything:
 /triage
 ```
 
-Or describe the finding to Claude. The `triage-validation` skill runs the 7-Question Gate:
+Or describe the finding to your agent. The `triage-validation` skill runs the 7-Question Gate:
 
 - Q1: Real HTTP request? Show me.
 - Q2: Accepted impact per program?
@@ -367,11 +367,11 @@ You get back **PASS**, **KILL**, **DOWNGRADE**, or **CHAIN REQUIRED**. If KILL �
 
 ### Step 6 — Capture evidence
 
-Before any screenshot, tell Claude:
+Before any screenshot, tell your agent:
 
 > *"I'm about to capture a PoC screenshot of the IDOR. What do I need to redact?"*
 
-Claude triggers `evidence-hygiene`. You get the cookie redaction protocol, PII black-bar rules, and the screenshot capture order. If you're using Burp Repeater, Claude reminds you to drag the divider down to hide the cookie panel.
+Your agent loads `evidence-hygiene`. You get the cookie redaction protocol, PII black-bar rules, and the screenshot capture order. If you're using Burp Repeater, it reminds you to drag the divider down to hide the cookie panel.
 
 ### Step 7 — Draft and submit
 
@@ -379,7 +379,7 @@ Claude triggers `evidence-hygiene`. You get the cookie redaction protocol, PII b
 /report
 ```
 
-Claude triggers `report-writing` (for the body template) and `bugcrowd-reporting` (for VRT mapping, severity request, OOS rebuttals if relevant). The output is a copy-paste-ready report.
+Your agent loads `report-writing` (for the body template) and `bugcrowd-reporting` (for VRT mapping, severity request, OOS rebuttals if relevant). The output is a copy-paste-ready report.
 
 ### Step 8 — Track
 

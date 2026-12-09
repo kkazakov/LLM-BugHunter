@@ -1,8 +1,6 @@
 ---
 name: hunt-lfi
 description: "Hunt Local File Inclusion (LFI), Remote File Inclusion (RFI), and Path Traversal — /etc/passwd read, log poisoning → RCE, PHP filter-chain RCE (no upload needed), php:// / data:// / zip:// / phar:// wrappers, RFI via allow_url_include, directory traversal read/write/delete. Covers OOB/blind LFI confirmation and false-positive discipline. Use when hunting file-include or path-traversal bugs on any target."
-sources: hackerone_public, synacktiv_research, portswigger_research
-report_count: 24
 ---
 
 # HUNT-LFI — Local / Remote File Inclusion & Path Traversal
@@ -264,3 +262,8 @@ C:\Windows\System32\inetsrv\config\applicationHost.config
 - Non-sensitive file read: **Medium**
 - File read exposing DB creds / API keys / private keys / cloud creds: **High**
 - RCE via filter-chain / RFI / log / session / phar / CVE: **Critical**
+
+## Provenance
+
+- sources: hackerone_public, synacktiv_research, portswigger_research
+- report_count: 24

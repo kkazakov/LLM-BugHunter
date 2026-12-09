@@ -1,8 +1,6 @@
 ---
 name: hunt-nosqli
 description: Hunt NoSQL Injection — MongoDB operator injection ($where, $regex, $gt, $ne), CouchDB, Redis command injection, auth bypass via NoSQLi, data dump. Use when target uses MongoDB/Mongoose, CouchDB, Redis, or shows NoSQL error messages.
-sources: hackerone_public
-report_count: 5
 ---
 
 # HUNT-NOSQLI — NoSQL Injection
@@ -164,3 +162,8 @@ curl "https://$TARGET/fetch?url=gopher://127.0.0.1:6379/_*1%0d%0a%248%0d%0aflush
 - Auth bypass as admin: Critical
 - User collection dump: High
 - Blind injection (no useful exfil): Medium
+
+## Provenance
+
+- sources: hackerone_public
+- report_count: 5

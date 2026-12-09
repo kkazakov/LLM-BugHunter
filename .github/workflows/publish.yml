@@ -1,13 +1,13 @@
 name: Publish to PyPI
 
-# Builds and publishes the `claude-bughunter` package (the `cbh` CLI) to PyPI on a
+# Builds and publishes the `llm-bughunter` package (the `cbh` CLI) to PyPI on a
 # version tag, using PyPI Trusted Publishing (OIDC) — no long-lived API token is
 # stored in the repo.
 #
 # ONE-TIME SETUP (maintainer, on PyPI — not done here):
 #   1. https://pypi.org/manage/account/publishing/ → add a "pending publisher":
-#        PyPI project name: claude-bughunter
-#        Owner: elementalsouls   Repo: Claude-BugHunter
+#        PyPI project name: llm-bughunter
+#        Owner: kkazakov   Repo: LLM-BugHunter
 #        Workflow: publish.yml    Environment: pypi
 #   2. In this repo: Settings → Environments → create `pypi` (optionally require
 #      a reviewer so a tag can't publish without a click).
@@ -92,7 +92,7 @@ jobs:
           from cbh import __version__
 
           expected, source_index = sys.argv[1:]
-          if version("claude-bughunter") != expected or __version__ != expected:
+          if version("llm-bughunter") != expected or __version__ != expected:
               raise SystemExit("Installed wheel version does not match source version")
           index = files("cbh").joinpath("data", "skill_index.json")
           if index.read_bytes() != Path(source_index).read_bytes():

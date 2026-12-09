@@ -1,8 +1,6 @@
 ---
 name: hunt-graphql
 description: Hunting skill for graphql vulnerabilities. Built from 26 cited public bug bounty reports across IDOR via node() / GID, mutation IDOR including AI/LLM features, cross-tenant IDOR, SSRF via argument, batching-DoS, query-cost-bypass, SQLi via argument, broken-object-level-authz, auth-bypass via unscoped mutations, and PII exposure from missing field-level authz. Use when hunting graphql on any target.
-sources: hackerone_public, github, gitlab_security
-report_count: 26
 ---
 
 ## Crown Jewel Targets
@@ -368,3 +366,8 @@ The following real, verified bug-bounty / coordinated-disclosure cases extend th
 - **`hunt-race-condition`** — GraphQL batching collapses N mutations into one HTTP packet — perfect single-packet race vehicle. Chain primitive: GraphQL batch + race → atomic-update missing → double-spend balance.
 - **`security-arsenal`** — Load the GraphQL Payload Pack: introspection query, schema-suggestion error probe, alias amplification template, depth-bomb DoS payload, batch-attack template.
 - **`triage-validation`** — Apply the Body-Diff Rule: introspection alone is informational; require a concrete cross-tenant read or mutation-with-impact PoC before submitting.
+
+## Provenance
+
+- sources: hackerone_public, github, gitlab_security
+- report_count: 26

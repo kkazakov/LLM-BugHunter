@@ -1,7 +1,6 @@
 ---
 name: report-writing
 description: Bug bounty report writing for H1/Bugcrowd/Intigriti/Immunefi — report templates, human tone guidelines, impact-first writing, CVSS 3.1 scoring, title formula, impact statement formula, severity decision guide, downgrade counters, pre-submit checklist. Validation gates and the submittability/always-rejected decision are owned by triage-validation; this skill owns the written report itself (templates, tone, formulas). Use after validating a finding and before submitting. Never use "could potentially" — prove it or don't report.
-sources: community, operator_experience
 ---
 
 # REPORT WRITING
@@ -565,4 +564,8 @@ Two valid paths:
 2. **Downgrade the severity claim to match what you actually demonstrated.** "IDOR on /api/users/{uid} reading email + role" is real and reportable; "IDOR chained to potential admin takeover" is not until you demonstrate the takeover.
 
 Pick one. Never split the difference with "could potentially" or "may allow" — those phrases are the triager's signal that the report is theoretical, and theoretical reports get N/A.
-- **`bb-methodology`** — When Phase 5's report-writing step starts. Workflow primitive: Phase 5 calls `/report` which loads this skill for the platform-specific template (H1 / Bugcrowd / Intigriti / Immunefi).
+- **`bb-methodology`** — When Phase 5's report-writing step starts. Workflow primitive: Phase 5 drafts the report — `/report` on Claude Code, or `cbh report <finding.md>` anywhere else — which loads this skill for the platform-specific template (H1 / Bugcrowd / Intigriti / Immunefi).
+
+## Provenance
+
+- sources: community, operator_experience

@@ -7,12 +7,17 @@ adding/editing skills:
 
     python3 scripts/gen_skill_catalog.py
 
-Reads name/description/report_count from each skills/<name>/SKILL.md and writes a
+Reads name/description from each skills/<name>/SKILL.md frontmatter and
+`report_count` from its trailing `## Provenance` body section, then writes a
 searchable, grouped catalog page (Jekyll front matter included for the docs site).
 Stdlib only.
 """
 import os
 import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lint_skills import parse_provenance  # noqa: E402  (single provenance parser)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILLS_DIR = os.path.join(REPO, "skills")
@@ -43,20 +48,24 @@ def parse_frontmatter(path):
     if not raw.startswith("---"):
         return None
     lines = raw.split("\n")
+    close = None
     for i in range(1, len(lines)):
         if lines[i].strip() == "---":
+            close = i
             break
-        m = re.match(r"^(name|description|report_count):\s*(.*)$", lines[i])
+    if close is None:
+        return None
+    for line in lines[1:close]:
+        m = re.match(r"^(name|description):\s*(.*)$", line)
         if m:
             k, v = m.group(1), m.group(2).strip()
             if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
                 v = v[1:-1].strip()
             if k == "name":
                 name = v
-            elif k == "description":
+            else:
                 desc = v
-            elif k == "report_count":
-                report_count = v
+    report_count = parse_provenance("\n".join(lines[close + 1:])).get("report_count")
     return {"name": name, "description": desc, "report_count": report_count}
 
 

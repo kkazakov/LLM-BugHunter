@@ -1,7 +1,6 @@
 ---
 name: bb-methodology
 description: Use at the START of any bug bounty hunting session, when switching targets, or when feeling lost about what to do next. Master orchestrator that combines the 5-phase non-linear hunting workflow with the critical thinking framework (developer psychology, anomaly detection, What-If experiments). Routes to all other skills based on current hunting phase. Also use when asking "what should I do next" or "where am I in the process."
-sources: community, public_research
 ---
 
 # Bug Bounty Methodology: Workflow + Mindset
@@ -185,7 +184,7 @@ Google Dorks -> JS file download -> Hidden param discovery -> API mapping
 | Cloud resources (S3, Firebase) | Test permissions (read/write/list) |
 | Nothing after 5 min on a host | Skip, try next host (5-minute rule) |
 
-**Command**: `/recon target.com`
+**Command**: `cbh recon target.com` (or `/recon target.com` on Claude Code)
 
 ### Phase 2: MAPPING & ANALYSIS
 
@@ -327,7 +326,7 @@ Run /report
 **After submission:**
 - [ ] While waiting for triage: try to escalate further (A->B signal method)
 - [ ] If fix deployed: re-test for bypass (incomplete patch = new bug)
-- [ ] Record finding with `/remember` for hunt memory
+- [ ] Record the finding in hunt memory — `/remember` on Claude Code, otherwise append it to your own engagement notes
 
 ---
 
@@ -394,7 +393,7 @@ Before pushing back with "I think we're done because X," do this:
 - [ ] Save all Burp/Caido project files
 - [ ] Record any "weird but not yet exploitable" behaviors (future gadgets)
 - [ ] Update notes with failed attempts (don't re-test with same techniques)
-- [ ] Log findings with `/remember`
+- [ ] Log findings in hunt memory — `/remember` on Claude Code, otherwise your own engagement notes
 
 ---
 
@@ -460,7 +459,7 @@ For any iteration that runs more than 5 times, **use Python (with try/except per
 
 - **`hunt-dispatch`** — When PART 0 mode is confirmed (redteam / wapt + blackbox|greybox). Workflow primitive: after the engagement-type answer is locked, hand off to `hunt-dispatch` to fingerprint the target and load the matching platform + hunt-* skill set; this skill stops being the active context once dispatch prints its taxonomy.
 - **`bug-bounty`** — When the user asks a generic "what should I do" or starts a new target. Workflow primitive: `bug-bounty` is the orchestrator that names which `hunt-*` skills to load by topic; this skill (`bb-methodology`) provides the 5-phase workflow that orchestrator runs against.
-- **`triage-validation`** — When a finding completes Phase 4 and is about to be written up. Workflow primitive: Phase 5 explicitly calls `/validate` (the 7-Question Gate); only findings that pass all 7 questions get handed off to `report-writing`.
+- **`triage-validation`** — When a finding completes Phase 4 and is about to be written up. Workflow primitive: Phase 5 explicitly runs the 7-Question Gate — `/validate` on Claude Code, or `cbh triage <finding.md>` / the gate in `triage-validation`; only findings that pass all 7 questions get handed off to `report-writing`.
 - **`offensive-osint`** + **`web2-recon`** — When Phase 1 (Recon) is active. Workflow primitive: Phase 1's "Wide approach" delegates to `offensive-osint` for asset arsenal and `web2-recon` for the live-host + URL pipeline.
 
 ---
@@ -511,3 +510,7 @@ The discipline rules in this file — OOB Gate, Marker Discipline, Body-Diff Rul
 
 Verified across Phase 2D's hardened-lab campaign: 8/8 discipline rules fired correctly against fake-bug-shaped behavior (URL echo dressed as XSS, word collision dressed as reflection, status-code-only "bypasses" with byte-identical bodies, 200-OK leak-claims with no actual leak data). Validation rates fall sharply when these rules get skipped. The friction is the feature — if a rule feels obstructive, that's it doing its job. The findings it kills are the half that would have come back N/A anyway.
 - **`evidence-hygiene`** — When Phase 5 is collecting PoC screenshots / HARs. Workflow primitive: before any cookie / PII appears in a screenshot, hand off to `evidence-hygiene` for the redaction protocol.
+
+## Provenance
+
+- sources: community, public_research
